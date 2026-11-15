@@ -16,7 +16,7 @@ public class CartController(ICartService cartService) : ControllerBase
     {
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
             return Unauthorized();
-        if (!await cartService.AddItemAsync(userId, dto.FoodId))
+        if (!await cartService.AddItemAsync(userId, dto.FoodId, dto.Quantity))
             return NotFound(new { message = "Không tìm thấy món ăn hoặc tài khoản." });
         return Ok(new { message = "Đã thêm món vào giỏ hàng." });
     }

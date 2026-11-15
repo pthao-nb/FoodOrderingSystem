@@ -1,5 +1,5 @@
-using System.ComponentModel.DataAnnotations;
 
+using System.ComponentModel.DataAnnotations;
 using backend.DTOs.Food;
 using backend.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +17,16 @@ namespace backend.Controllers
             _foodService = foodService;
         }
 
+        // GET: api/Food/suggestions?keyword=ga
         [HttpGet("suggestions")]
         public async Task<ActionResult<List<FoodDto>>> GetSuggestions(
             [FromQuery, StringLength(150)] string keyword = "")
             => Ok(await _foodService.GetSuggestionsAsync(keyword));
 
+        // GET: api/Food/menu
         [HttpGet("menu")]
-        public async Task<ActionResult<MenuResult>> GetMenu([FromQuery] MenuQuery query)
+        public async Task<ActionResult<MenuResult>> GetMenu(
+            [FromQuery] MenuQuery query)
             => Ok(await _foodService.GetMenuAsync(query));
 
         // GET: api/Food
@@ -33,6 +36,23 @@ namespace backend.Controllers
             var foods = await _foodService.GetAllFoodsAsync();
 
             return Ok(foods);
+        }
+
+        // GET: api/Food/1
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<FoodDto>> GetFoodById(int id)
+        {
+            var food = await _foodService.GetFoodByIdAsync(id);
+
+            if (food == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy món ăn."
+                });
+            }
+
+            return Ok(food);
         }
     }
 }

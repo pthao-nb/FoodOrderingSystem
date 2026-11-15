@@ -52,9 +52,20 @@
     <section class="food-grid" aria-label="Danh sách món ăn">
       @for (food of result()!.items; track food.foodId) {
         <article class="food-item">
-          <img [src]="imageUrl(food.imageUrl)" [alt]="food.foodName" loading="lazy" (error)="imageError($event)" />
+          <a [routerLink]="['/food', food.foodId]" class="food-detail-link">
+            <img
+              [src]="imageUrl(food.imageUrl)"
+              [alt]="food.foodName"
+              loading="lazy"
+              (error)="imageError($event)"
+            />
+          </a>
           <div class="food-info">
-            <h2>{{ food.foodName }}</h2>
+            <h2>
+              <a [routerLink]="['/food', food.foodId]" class="food-detail-link">
+                {{ food.foodName }}
+              </a>
+            </h2>
             <div class="food-footer">
               <strong>{{ food.price | number:'1.0-0':'vi' }} đ</strong>
               <button type="button" [disabled]="adding().has(food.foodId)" (click)="addToCart(food)">

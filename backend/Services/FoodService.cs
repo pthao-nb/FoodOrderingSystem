@@ -88,5 +88,26 @@ namespace backend.Services
                 })
                 .ToListAsync();
         }
+
+        public async Task<FoodDto?> GetFoodByIdAsync(int id)
+        {
+            return await _context.Foods
+                .AsNoTracking()
+                .Where(f => f.MaMon == id)
+                .Select(f => new FoodDto
+                {
+                    FoodId = f.MaMon,
+                    FoodName = f.TenMon,
+                    Price = f.GiaBan,
+                    OriginalPrice = f.GiaGoc,
+                    Description = f.NoiDung,
+                    ImageUrl = f.Anh,
+                    CategoryId = f.MaLoai,
+                    CategoryName = f.Category != null
+                        ? f.Category.CategoryName
+                        : null
+                })
+                .FirstOrDefaultAsync();
+        }
     }
 }

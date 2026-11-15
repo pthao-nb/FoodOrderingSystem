@@ -2,7 +2,7 @@
 <main class="home-main">
   <section class="welcome-section">
     <div class="welcome-content">
-      <h1>Chào mừng bạn đến với Ăn húp hội</h1>
+      <h1>Chào mừng bạn đến với TFood</h1>
     </div>
 
     <div class="video-container">
@@ -27,7 +27,7 @@
     <div class="food-grid">
       @for (food of foods; track food.foodId) {
         <article class="food-item">
-          <a class="food-link" href="#">
+          <a class="food-link" [routerLink]="['/food', food.foodId]">
             <img
               [src]="getImageUrl(food.imageUrl)"
               [alt]="food.foodName"

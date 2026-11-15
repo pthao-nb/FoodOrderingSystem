@@ -21,7 +21,20 @@ button:disabled { opacity:.5; cursor:default; }
 .results-info label { color:#777; }
 .food-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px; }
 .food-item { background:white; border-radius:24px; overflow:hidden; box-shadow:0 5px 14px #00000012; }
-.food-item>img { display:block; width:100%; aspect-ratio:5/3; object-fit:cover; background:#fff3e4; }
+.food-item > a:first-child {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.food-item > a:first-child img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  background: #fff3e4;
+}
+
 .food-info { padding:24px; }
 .food-info h2 { font-size:22px; margin:0 0 18px; }
 .food-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -40,3 +53,22 @@ button:disabled { opacity:.5; cursor:default; }
 
 .menu-search .reset-filters { white-space:nowrap; background:white; color:#a85b00; border:2px solid #ed9a26; }
 @media(max-width:600px) { .menu-search>div { grid-template-columns:1fr 1fr; } .menu-search input { grid-column:1/-1; } }
+
+.food-detail-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.food-detail-link:hover {
+  color: #e98b20;
+}
+
+.discount-percent {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #ffe5e5;
+  color: #e53935;
+  font-size: 15px;
+  font-weight: 700;
+}
