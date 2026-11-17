@@ -1,0 +1,125 @@
+
+<div class="cart-page">
+  <div class="cart-container">
+
+    <h1 class="cart-title">Giỏ hàng của bạn</h1>
+
+    <!-- Đang tải -->
+    <div class="cart-loading" *ngIf="loading">
+      Đang tải giỏ hàng...
+    </div>
+
+    <!-- Thông báo lỗi -->
+    <div class="cart-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Giỏ hàng có sản phẩm -->
+    <div class="cart-content" *ngIf="!loading && cartItems.length > 0">
+
+      <div class="cart-list">
+
+        <div class="cart-header">
+          <span>Sản phẩm</span>
+          <span>Đơn giá</span>
+          <span>Số lượng</span>
+          <span>Thành tiền</span>
+          <span></span>
+        </div>
+
+        <div class="cart-item" *ngFor="let item of cartItems">
+
+          <div class="cart-product">
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.foodName"
+              class="product-image"
+            >
+
+            <span class="product-name">
+              {{ item.foodName }}
+            </span>
+          </div>
+
+          <div class="cart-price">
+            {{ item.price | number:'1.0-0' }}đ
+          </div>
+
+          <div class="cart-quantity">
+            <button
+              type="button"
+              class="quantity-btn"
+              (click)="decreaseQuantity(item)"
+              [disabled]="item.quantity <= 1">
+              −
+            </button>
+
+            <span class="quantity-value">
+              {{ item.quantity }}
+            </span>
+
+            <button
+              type="button"
+              class="quantity-btn"
+              (click)="increaseQuantity(item)"
+              [disabled]="item.quantity >= 99">
+              +
+            </button>
+          </div>
+
+          <div class="cart-subtotal">
+            {{ item.subtotal | number:'1.0-0' }}đ
+          </div>
+
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeItem(item)"
+            title="Xóa sản phẩm">
+            ✕
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Tổng tiền -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Tổng tiền:</span>
+
+          <strong>
+            {{ total | number:'1.0-0' }}đ
+          </strong>
+        </div>
+
+        <button type="button" class="checkout-btn">
+          Đặt hàng
+        </button>
+
+        <a routerLink="/menu" class="continue-shopping">
+          ← Tiếp tục mua hàng
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Giỏ hàng trống -->
+    <div
+      class="cart-empty"
+      *ngIf="!loading && !errorMessage && cartItems.length === 0">
+
+      <div class="empty-icon">🛒</div>
+
+      <h2>Giỏ hàng của bạn đang trống</h2>
+
+      <p>Hãy chọn những món ăn yêu thích và thêm vào giỏ hàng nhé!</p>
+
+      <a routerLink="/menu" class="continue-btn">
+        Khám phá thực đơn
+      </a>
+
+    </div>
+
+  </div>
+</div>

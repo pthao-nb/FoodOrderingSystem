@@ -1,6 +1,6 @@
-
 import { FoodSearch } from '../components/food-search/food-search';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { CartService } from '../../core/services/cart.service';
 import {
   Router,
   RouterLink,
@@ -17,6 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './header.css'
 })
 export class Header {
+  cartService = inject(CartService);
   mobileMenuOpen = false;
   accountMenuOpen = false;
 
@@ -45,6 +46,12 @@ export class Header {
 
     this.userName = user?.hoten || '';
     this.userRole = user?.role || '';
+
+    if (this.isLoggedIn) {
+      this.cartService.refreshCartCount();
+    } else {
+      this.cartService.clearCartCount();
+    }
   }
 
   goHome(): void {

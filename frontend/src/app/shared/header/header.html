@@ -40,9 +40,13 @@
       <a
         routerLink="/cart"
         class="btn-ghost cart-btn"
-        aria-label="Giỏ hàng"
-      >
+        aria-label="Giỏ hàng">
         🛒
+        @if (cartService.cartCount() > 0) {
+          <span class="cart-badge">
+            {{ cartService.cartCount() > 99 ? '99+' : cartService.cartCount() }}
+          </span>
+        }
       </a>
 
       <!-- Nếu đã đăng nhập -->

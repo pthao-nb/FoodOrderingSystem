@@ -12,10 +12,9 @@ namespace backend.Models
         }
 
         public DbSet<Category> Categories { get; set; }
-
         public DbSet<Food> Foods { get; set; }
-
         public DbSet<User> Users { get; set; }
+        public DbSet<CartItem> CartItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -123,6 +122,41 @@ namespace backend.Models
                     .HasColumnName("Role")
                     .HasMaxLength(20)
                     .IsRequired();
+            });
+
+            // Bảng giỏ hàng
+            modelBuilder.Entity<CartItem>(entity =>
+            {
+                entity.ToTable("Giohang");
+
+                entity.HasKey(c => c.MaGH);
+
+                entity.Property(c => c.MaGH)
+                    .HasColumnName("MaGH")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(c => c.UID)
+                    .HasColumnName("UID");
+
+                entity.Property(c => c.MaMon)
+                    .HasColumnName("Mamon");
+
+                entity.Property(c => c.SoLuong)
+                    .HasColumnName("Soluong");
+
+                entity.Property(c => c.NgayThem)
+                    .HasColumnName("Ngaythem")
+                    .HasDefaultValueSql("GETDATE()");
+
+                entity.HasOne(c => c.User)
+                    .WithMany()
+                    .HasForeignKey(c => c.UID)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(c => c.Food)
+                    .WithMany()
+                    .HasForeignKey(c => c.MaMon)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
