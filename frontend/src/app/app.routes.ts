@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -23,6 +22,12 @@ export const routes: Routes = [
     title: 'Giỏ hàng - TFood',
     loadComponent: () =>
       import('./pages/cart/cart').then(m => m.CartComponent)
+  },
+  {
+  path: 'checkout',
+  title: 'Thanh toán - TFood',
+  loadComponent: () =>
+    import('./pages/checkout/checkout').then(m => m.Checkout)
   },
   {
     path: '',

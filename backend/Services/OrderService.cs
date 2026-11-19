@@ -1,0 +1,119 @@
+
+using backend.DTOs.Order;
+using backend.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
+
+namespace backend.Services;
+
+public class OrderService(FoodOrderingDbContext context) : IOrderService
+{
+    public async Task<OrderResultDto?> CreateOrderAsync(
+        int userId,
+        CreateOrderDto request)
+    {
+        // Kiểm tra thông tin người nhận
+        if (string.IsNullOrWhiteSpace(request.ReceiverName) ||
+            string.IsNullOrWhiteSpace(request.Phone) ||
+            string.IsNullOrWhiteSpace(request.Address))
+        {
+            return null;
+        }
+
+        var receiverName = request.ReceiverName.Trim();
+        var phone = request.Phone.Trim();
+        var address = request.Address.Trim();
+
+        if (receiverName.Length > 100 ||
+            phone.Length > 15 ||
+            address.Length > 255)
+        {
+            return null;
+        }
+
+        await using var transaction =
+            await context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable);
+
+        // Kiểm tra tài khoản người đặt
+        var user = await context.Users
+            .FirstOrDefaultAsync(u => u.UID == userId);
+
+        if (user == null)
+            return null;
+
+        // Lấy giỏ hàng và thông tin món ăn
+        var cartItems = await context.CartItems
+            .Where(c => c.UID == userId)
+            .Include(c => c.Food)
+            .ToListAsync();
+
+        if (cartItems.Count == 0 || cartItems.Any(c => c.Food == null))
+            return null;
+
+        // Tính tổng tiền
+        decimal total = 0;
+
+        foreach (var item in cartItems)
+        {
+            if (item.SoLuong < 1 || item.SoLuong > 99)
+                return null;
+
+            total += item.Food!.GiaBan * item.SoLuong;
+        }
+
+        // Tạo đơn hàng và lưu riêng thông tin người nhận
+        var order = new Order
+        {
+            UID = userId,
+            TenNguoiNhan = receiverName,
+            SDTNguoiNhan = phone,
+            DiaChiGiaoHang = address
+        };
+
+        context.Orders.Add(order);
+
+        // Lưu để SQL Server sinh MaDH
+        await context.SaveChangesAsync();
+
+        // Tạo chi tiết đơn hàng
+        foreach (var item in cartItems)
+        {
+            context.OrderDetails.Add(new OrderDetail
+            {
+                MaDH = order.MaDH,
+                MaMon = item.MaMon,
+                SoLuong = item.SoLuong,
+                DonGia = item.Food!.GiaBan
+            });
+        }
+
+        // Xóa giỏ hàng của người đặt
+        context.CartItems.RemoveRange(cartItems);
+
+        await context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return new OrderResultDto
+        {
+            OrderId = order.MaDH,
+            Total = total,
+            Status = order.TinhtrangDH
+        };
+    }
+
+    public async Task<CheckoutInfoDto?> GetCheckoutInfoAsync(int userId)
+    {
+        // Lấy thông tin tài khoản làm thông tin người nhận mặc định
+        return await context.Users
+            .Where(u => u.UID == userId)
+            .Select(u => new CheckoutInfoDto
+            {
+                Hoten = u.Hoten,
+                Phone = u.DienthoaiKH,
+                Address = u.DiachiKH
+            })
+            .FirstOrDefaultAsync();
+    }
+}

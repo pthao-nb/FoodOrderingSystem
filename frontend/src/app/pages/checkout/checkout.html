@@ -1,0 +1,205 @@
+
+<div class="checkout-container">
+
+  <a routerLink="/cart" class="back-link">
+    ← Quay lại giỏ hàng
+  </a>
+
+  <h1 class="page-title">
+    <span class="icon">🧾</span>
+    Thanh toán
+  </h1>
+
+  <div *ngIf="errorMessage" class="error-msg">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success-msg">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-message">
+    Đang tải thông tin thanh toán...
+  </div>
+
+  <div class="grid" *ngIf="!loading && checkoutInfo">
+
+    <!-- Cột trái: Thông tin nhận hàng -->
+    <div class="card">
+      <h3>Thông tin nhận hàng</h3>
+
+      <div class="muted">
+        Bạn có thể thay đổi thông tin người nhận cho từng đơn hàng.
+      </div>
+
+      <div class="info-row">
+        <div>
+          <strong>Họ tên người nhận:</strong>
+          {{ receiverName || 'Chưa cập nhật' }}
+        </div>
+
+        <div>
+          <strong>Số điện thoại:</strong>
+          {{ phone || 'Chưa cập nhật' }}
+        </div>
+
+        <div>
+          <strong>Địa chỉ:</strong>
+          {{ address || 'Chưa cập nhật' }}
+        </div>
+      </div>
+
+      <!-- Nút mở form -->
+      <button
+        *ngIf="!editing"
+        type="button"
+        class="btn-save"
+        (click)="toggleEdit()">
+        Thay đổi thông tin người nhận
+      </button>
+
+      <!-- Form chỉnh sửa -->
+      <div *ngIf="editing" class="edit-form">
+
+        <div class="form-group">
+          <label for="receiverName">Họ tên người nhận</label>
+          <input
+            id="receiverName"
+            type="text"
+            name="receiverName"
+            [(ngModel)]="receiverName"
+            maxlength="100"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Số điện thoại người nhận</label>
+          <input
+            id="phone"
+            type="text"
+            name="phone"
+            [(ngModel)]="phone"
+            maxlength="15"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Địa chỉ giao hàng</label>
+          <textarea
+            id="address"
+            name="address"
+            rows="3"
+            maxlength="255"
+            [(ngModel)]="address"
+            required></textarea>
+        </div>
+
+        <div class="muted">
+          Thông tin thay đổi sẽ được lưu vào đơn hàng khi bạn đặt hàng.
+        </div>
+
+        <div class="edit-actions">
+          <button
+            type="button"
+            class="btn-update"
+            (click)="confirmEdit()">
+            Cập nhật
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="toggleEdit()">
+            Hủy
+          </button>
+        </div>
+
+      </div>
+
+      <div class="cod-box">
+        <span class="icon">💰</span>
+
+        <div>
+          <strong>Phương thức thanh toán:</strong>
+          Thanh toán khi nhận hàng (COD)
+
+          <br>
+
+          <span class="muted">
+            Bạn sẽ thanh toán trực tiếp cho shipper khi nhận được
+            món ăn. Hiện tại hệ thống chưa hỗ trợ thanh toán online.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Đơn hàng -->
+    <div class="card">
+      <h3>Đơn hàng của bạn</h3>
+
+      <div class="items-list">
+
+        <div
+          class="item-row"
+          *ngFor="let item of cartItems">
+
+          <img
+            [src]="item.imageUrl || 'assets/img/no-image.png'"
+            [alt]="item.foodName"
+            class="item-img">
+
+          <div class="item-main">
+            <div class="item-name">
+              {{ item.foodName }}
+            </div>
+
+            <div class="item-meta">
+              Giá: {{ item.price | number:'1.0-0' }}₫
+              · Số lượng: x{{ item.quantity }}
+            </div>
+          </div>
+
+          <div class="item-total">
+            {{ item.subtotal | number:'1.0-0' }}₫
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="summary-row">
+        <span>Tạm tính</span>
+        <span class="value">
+          {{ total | number:'1.0-0' }}₫
+        </span>
+      </div>
+
+      <div class="summary-row">
+        <span>Phí vận chuyển</span>
+        <span class="value">Miễn phí</span>
+      </div>
+
+      <div class="summary-row total">
+        <span>Tổng thanh toán</span>
+        <span class="value">
+          {{ total | number:'1.0-0' }}₫
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="btn-place-order"
+        [disabled]="submitting || cartItems.length === 0 || editing"
+        (click)="placeOrder()">
+
+        {{
+          submitting
+            ? 'Đang xử lý...'
+            : 'Đặt hàng (Thanh toán khi nhận hàng)'
+        }}
+
+      </button>
+    </div>
+
+  </div>
+</div>

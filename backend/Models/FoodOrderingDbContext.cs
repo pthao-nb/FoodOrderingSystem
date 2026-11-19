@@ -15,6 +15,8 @@ namespace backend.Models
         public DbSet<Food> Foods { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderDetail> OrderDetails { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -157,6 +159,71 @@ namespace backend.Models
                     .WithMany()
                     .HasForeignKey(c => c.MaMon)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Bảng đơn hàng
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.ToTable("Donhang");
+
+                entity.HasKey(o => o.MaDH);
+
+                entity.Property(o => o.MaDH)
+                    .HasColumnName("MaDH")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(o => o.TinhtrangDH)
+                    .HasColumnName("TinhtrangDH")
+                    .HasDefaultValueSql("(N'Đang xử lý')");
+
+                entity.Property(o => o.Ngaydat)
+                    .HasColumnName("Ngaydat")
+                    .HasDefaultValueSql("(GETDATE())");
+
+                entity.Property(o => o.Ngaygiao)
+                    .HasColumnName("Ngaygiao");
+
+                entity.Property(o => o.UID)
+                    .HasColumnName("UID");
+
+                entity.HasOne(o => o.User)
+                    .WithMany()
+                    .HasForeignKey(o => o.UID)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            // Bảng chi tiết đơn hàng
+            modelBuilder.Entity<OrderDetail>(entity =>
+            {
+                entity.ToTable("Chitietdonhang");
+
+                entity.HasKey(d => d.MaCTDH);
+
+                entity.Property(d => d.MaCTDH)
+                    .HasColumnName("MaCTDH")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(d => d.MaDH)
+                    .HasColumnName("MaDH");
+
+                entity.Property(d => d.MaMon)
+                    .HasColumnName("Mamon");
+
+                entity.Property(d => d.SoLuong)
+                    .HasColumnName("Soluong");
+
+                entity.Property(d => d.DonGia)
+                    .HasColumnName("Dongia");
+
+                entity.HasOne(d => d.Order)
+                    .WithMany(o => o.OrderDetails)
+                    .HasForeignKey(d => d.MaDH)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(d => d.Food)
+                    .WithMany()
+                    .HasForeignKey(d => d.MaMon)
+                    .OnDelete(DeleteBehavior.NoAction);
             });
         }
     }
