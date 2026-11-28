@@ -40,16 +40,24 @@
             (click)="togglePassword()"
             [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
           >
-            @if (showPassword) {
-              <span>👁</span>
-            } @else {
-              <span>👁</span>
-            }
+            <span>👁</span>
           </button>
         </div>
 
+        <!-- Quên mật khẩu -->
         <div class="forgot-password">
-          <a routerLink="/forgot-password">Quên mật khẩu?</a>
+          <button
+            type="button"
+            class="forgot-password-button"
+            (click)="onForgotPassword()"
+            [disabled]="!loginData.taikhoan.trim() || isCheckingAccount"
+          >
+            {{
+              isCheckingAccount
+                ? 'Đang kiểm tra...'
+                : 'Quên mật khẩu?'
+            }}
+          </button>
         </div>
       </div>
 

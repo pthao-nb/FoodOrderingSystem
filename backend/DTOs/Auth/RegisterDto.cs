@@ -13,6 +13,10 @@ namespace backend.DTOs.Auth
 
         [Required(ErrorMessage = "Mật khẩu không được để trống")]
         [MinLength(6, ErrorMessage = "Mật khẩu phải có ít nhất 6 ký tự")]
+        [RegularExpression(
+            @"^(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s]).{6,}$",
+            ErrorMessage = "Mật khẩu phải có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt"
+        )]
         public string Matkhau { get; set; }
 
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]

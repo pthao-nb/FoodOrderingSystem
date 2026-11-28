@@ -17,6 +17,7 @@ import {
 })
 export class Register {
 
+  passwordPattern = /^(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s]).{6,}$/;
   registerData: RegisterData = {
     hoten: '',
     taikhoan: '',
@@ -52,6 +53,12 @@ export class Register {
 
     if (this.registerData.matkhau.length < 6) {
       this.errorMessage = 'Mật khẩu phải có ít nhất 6 ký tự!';
+      return;
+    }
+
+    if (!this.passwordPattern.test(this.registerData.matkhau)) {
+      this.errorMessage =
+        'Mật khẩu phải có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt!';
       return;
     }
 

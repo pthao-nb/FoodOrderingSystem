@@ -61,6 +61,26 @@ export const routes: Routes = [
       import('./pages/food-detail/food-detail').then(m => m.FoodDetail)
   },
   {
+    path: 'orders',
+    title: 'Đơn hàng của tôi - TFood',
+    loadComponent: () =>
+      import('./pages/orders/order-list/order-list')
+        .then(m => m.OrderList)
+  },
+  {
+    path: 'orders/:id',
+    title: 'Chi tiết đơn hàng - TFood',
+    loadComponent: () =>
+      import('./pages/orders/order-detail/order-detail')
+        .then(m => m.OrderDetailComponent)
+  },
+  {
+    path: 'profile',
+    title: 'Thông tin tài khoản - TFood',
+    loadComponent: () =>
+      import('./pages/profile/profile').then(m => m.Profile)
+  },
+  {
     path: '**',
     redirectTo: ''
   }

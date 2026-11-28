@@ -1,0 +1,320 @@
+
+<div class="profile-page">
+  <div class="profile-container">
+    <h1 class="profile-title">Thông tin tài khoản</h1>
+
+    <div class="profile-loading" *ngIf="loading">
+      Đang tải thông tin hồ sơ...
+    </div>
+
+    <div class="profile-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="profile-success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <div class="profile-card" *ngIf="!loading && profile">
+
+      <div class="profile-header">
+        <div class="profile-avatar">
+          {{ profile.hoten.charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="profile-heading">
+          <h2>{{ profile.hoten }}</h2>
+          <p>@{{ profile.taikhoan }}</p>
+        </div>
+      </div>
+
+      <div class="profile-divider"></div>
+
+      <!-- FORM THÔNG TIN CÁ NHÂN -->
+      <form #profileForm="ngForm" (ngSubmit)="saveProfile()">
+
+        <h3 class="section-title">Thông tin cá nhân</h3>
+
+        <div class="profile-form">
+
+          <div class="form-group">
+            <label for="hoten">Họ và tên</label>
+            <input
+              id="hoten"
+              type="text"
+              name="hoten"
+              [(ngModel)]="formData.hoten"
+              [readonly]="!isEditing"
+              required
+              maxlength="100"
+              #hotenInput="ngModel">
+
+            <small
+              class="validation-error"
+              *ngIf="isEditing && hotenInput.invalid && hotenInput.touched">
+              Họ tên không được để trống!
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="taikhoan">Tên tài khoản</label>
+            <input
+              id="taikhoan"
+              type="text"
+              [value]="profile.taikhoan"
+              readonly>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="formData.email"
+              [readonly]="!isEditing"
+              maxlength="100"
+              email
+              #emailInput="ngModel">
+
+            <small
+              class="validation-error"
+              *ngIf="isEditing && emailInput.invalid && emailInput.dirty">
+              Email không đúng định dạng!
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="dienthoaiKH">Số điện thoại</label>
+            <input
+              id="dienthoaiKH"
+              type="tel"
+              name="dienthoaiKH"
+              [(ngModel)]="formData.dienthoaiKH"
+              [readonly]="!isEditing"
+              maxlength="15">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="diachiKH">Địa chỉ</label>
+            <input
+              id="diachiKH"
+              type="text"
+              name="diachiKH"
+              [(ngModel)]="formData.diachiKH"
+              [readonly]="!isEditing"
+              maxlength="255">
+          </div>
+
+          <div class="form-group">
+            <label for="ngaysinh">Ngày sinh</label>
+            <input
+              id="ngaysinh"
+              type="date"
+              name="ngaysinh"
+              [(ngModel)]="formData.ngaysinh"
+              [readonly]="!isEditing">
+          </div>
+
+        </div>
+
+        <div class="profile-actions" *ngIf="!isEditing">
+          <button
+            type="button"
+            class="edit-btn"
+            (click)="editProfile()">
+            ✎ Chỉnh sửa thông tin
+          </button>
+        </div>
+
+        <div class="profile-actions" *ngIf="isEditing">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelEdit()"
+            [disabled]="saving">
+            Hủy
+          </button>
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="saving || profileForm.invalid">
+            {{ saving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+          </button>
+        </div>
+
+      </form>
+
+      <div class="profile-divider"></div>
+
+      <!-- KHU VỰC ĐỔI MẬT KHẨU -->
+      <div class="password-section">
+
+        <div class="password-heading">
+          <div>
+            <h3 class="section-title">Bảo mật tài khoản</h3>
+            <p>Thay đổi mật khẩu để bảo vệ tài khoản của bạn.</p>
+          </div>
+
+          <button
+            *ngIf="!isChangingPassword"
+            type="button"
+            class="edit-btn"
+            (click)="openChangePassword()">
+            Đổi mật khẩu
+          </button>
+        </div>
+
+        <form
+          *ngIf="isChangingPassword"
+          #passwordForm="ngForm"
+          (ngSubmit)="changePassword()">
+
+          <div class="password-form">
+
+            <!-- Mật khẩu hiện tại -->
+            <div class="form-group">
+              <label for="matKhauHienTai">
+                Mật khẩu hiện tại
+              </label>
+
+              <div class="password-input-wrapper">
+                <input
+                  id="matKhauHienTai"
+                  [type]="showCurrentPassword ? 'text' : 'password'"
+                  name="matKhauHienTai"
+                  [(ngModel)]="passwordData.matKhauHienTai"
+                  required
+                  autocomplete="current-password"
+                  #currentPasswordInput="ngModel">
+
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  (click)="showCurrentPassword = !showCurrentPassword">
+                  {{ showCurrentPassword ? 'Ẩn' : 'Hiện' }}
+                </button>
+              </div>
+
+              <small
+                class="validation-error"
+                *ngIf="currentPasswordInput.invalid && currentPasswordInput.touched">
+                Vui lòng nhập mật khẩu hiện tại!
+              </small>
+            </div>
+
+            <!-- Mật khẩu mới -->
+            <div class="form-group">
+              <label for="matKhauMoi">Mật khẩu mới</label>
+
+              <div class="password-input-wrapper">
+                <input
+                  id="matKhauMoi"
+                  [type]="showNewPassword ? 'text' : 'password'"
+                  name="matKhauMoi"
+                  [(ngModel)]="passwordData.matKhauMoi"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  #newPasswordInput="ngModel">
+
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  (click)="showNewPassword = !showNewPassword">
+                  {{ showNewPassword ? 'Ẩn' : 'Hiện' }}
+                </button>
+              </div>
+
+              <small
+                class="validation-error"
+                *ngIf="newPasswordInput.invalid && newPasswordInput.touched && newPasswordInput.errors?.['minlength']">
+                Mật khẩu phải có ít nhất 6 ký tự!
+              </small>
+
+              <small class="password-hint">
+                Mật khẩu cần ít nhất 6 ký tự, 1 chữ in hoa và 1 ký tự đặc biệt.
+              </small>
+
+              <small
+                class="validation-error"
+                *ngIf="
+                  passwordData.matKhauMoi &&
+                  passwordData.matKhauMoi.length >= 6 &&
+                  !passwordPattern.test(passwordData.matKhauMoi)
+                ">
+                Mật khẩu cần có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt!
+              </small>
+            </div>
+
+            <!-- Xác nhận mật khẩu -->
+            <div class="form-group">
+              <label for="xacNhanMatKhau">
+                Xác nhận mật khẩu mới
+              </label>
+
+              <div class="password-input-wrapper">
+                <input
+                  id="xacNhanMatKhau"
+                  [type]="showConfirmPassword ? 'text' : 'password'"
+                  name="xacNhanMatKhau"
+                  [(ngModel)]="passwordData.xacNhanMatKhau"
+                  required
+                  autocomplete="new-password"
+                  #confirmPasswordInput="ngModel">
+
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  (click)="showConfirmPassword = !showConfirmPassword">
+                  {{ showConfirmPassword ? 'Ẩn' : 'Hiện' }}
+                </button>
+              </div>
+
+              <small
+                class="validation-error"
+                *ngIf="
+                  confirmPasswordInput.touched &&
+                  passwordData.xacNhanMatKhau &&
+                  passwordData.matKhauMoi !== passwordData.xacNhanMatKhau
+                ">
+                Xác nhận mật khẩu không khớp!
+              </small>
+            </div>
+
+          </div>
+
+          <div class="profile-actions">
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="cancelChangePassword()"
+              [disabled]="changingPassword">
+              Hủy
+            </button>
+
+            <button
+              type="submit"
+              class="save-btn"
+              [disabled]="
+                changingPassword ||
+                passwordForm.invalid ||
+                passwordData.matKhauMoi !== passwordData.xacNhanMatKhau ||
+                !passwordPattern.test(passwordData.matKhauMoi)
+              ">
+              {{
+                changingPassword
+                  ? 'Đang cập nhật...'
+                  : 'Cập nhật mật khẩu'
+              }}
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>

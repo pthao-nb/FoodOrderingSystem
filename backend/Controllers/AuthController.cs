@@ -52,36 +52,36 @@ namespace backend.Controllers
         }
 
         // API xác nhận tài khoản khi quên mật khẩu
-[HttpPost("forgot-password/verify")]
-public async Task<IActionResult> VerifyForgotPassword(
-    VerifyForgotPasswordDto dto)
-{
-    if (!ModelState.IsValid)
-        return BadRequest(ModelState);
+        [HttpPost("forgot-password/verify")]
+        public async Task<IActionResult> VerifyForgotPassword(
+            VerifyForgotPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-    var result = await _authService.VerifyForgotPasswordAsync(dto);
+            var result = await _authService.VerifyForgotPasswordAsync(dto);
 
-    if (!result.Success)
-        return BadRequest(new { message = result.Message });
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
 
-    return Ok(new { message = result.Message });
-}
+            return Ok(new { message = result.Message });
+        }
 
-// API đặt lại mật khẩu
-[HttpPost("forgot-password/reset")]
-public async Task<IActionResult> ResetForgotPassword(
-    ResetForgotPasswordDto dto)
-{
-    if (!ModelState.IsValid)
-        return BadRequest(ModelState);
+        // API đặt lại mật khẩu
+        [HttpPost("forgot-password/reset")]
+        public async Task<IActionResult> ResetForgotPassword(
+            ResetForgotPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-    var result = await _authService.ResetForgotPasswordAsync(dto);
+            var result = await _authService.ResetForgotPasswordAsync(dto);
 
-    if (!result.Success)
-        return BadRequest(new { message = result.Message });
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
 
-    return Ok(new { message = result.Message });
-}
+            return Ok(new { message = result.Message });
+        }
 
         // API lấy thông tin người dùng đang đăng nhập
         [Authorize]
@@ -93,6 +93,26 @@ public async Task<IActionResult> ResetForgotPassword(
                 UID = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
                 Taikhoan = User.FindFirst(ClaimTypes.Name)?.Value,
                 Role = User.FindFirst(ClaimTypes.Role)?.Value
+            });
+        }
+
+        // API kiểm tra tài khoản khi người dùng chọn Quên mật khẩu
+        [HttpGet("check-account")]
+        public async Task<IActionResult> CheckAccount([FromQuery] string taikhoan)
+        {
+            if (string.IsNullOrWhiteSpace(taikhoan))
+            {
+                return BadRequest(new
+                {
+                    message = "Vui lòng nhập tài khoản!"
+                });
+            }
+
+            bool exists = await _authService.CheckAccountExistsAsync(taikhoan);
+
+            return Ok(new
+            {
+                exists = exists
             });
         }
     }

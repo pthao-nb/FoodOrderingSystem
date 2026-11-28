@@ -1,0 +1,292 @@
+
+.orders-page {
+  min-height: 70vh;
+  padding: 40px 20px 60px;
+  background: #f7f7f7;
+}
+
+.orders-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.orders-title {
+  margin-bottom: 25px;
+  color: #333;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Bộ lọc trạng thái */
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.filter-btn {
+  padding: 10px 18px;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  background: #fff;
+  color: #555;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  border-color: #e87522;
+  background: #e87522;
+  color: #fff;
+}
+
+/* Loading và lỗi */
+.orders-loading,
+.orders-error {
+  padding: 18px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.orders-loading {
+  background: #fff2df;
+  color: #8a5425;
+}
+
+.orders-error {
+  background: #ffe8e8;
+  color: #c0392b;
+}
+
+/* Danh sách đơn hàng */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-left: 4px solid #e87522;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s;
+}
+
+.order-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* Ảnh món ăn */
+.order-image {
+  flex-shrink: 0;
+  width: 105px;
+  height: 105px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+
+.order-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Thông tin đơn hàng */
+.order-main-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-main-info h3 {
+  margin: 0 0 9px;
+  color: #333;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.food-name {
+  margin: 0 0 6px;
+  color: #555;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.item-count,
+.order-date {
+  margin: 5px 0;
+  color: #888;
+  font-size: 13px;
+}
+
+/* Trạng thái và tổng tiền */
+.order-side-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 150px;
+}
+
+.order-status {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-processing {
+  background: #fff1d6;
+  color: #b7791f;
+}
+
+.status-shipping {
+  background: #e3f0ff;
+  color: #2874b8;
+}
+
+.status-delivered {
+  background: #e2f5e9;
+  color: #27834a;
+}
+
+.status-cancelled {
+  background: #ffe5e5;
+  color: #c0392b;
+}
+
+.order-side-info .order-total {
+  margin: 0;
+  color: #e87522;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Nút xem chi tiết */
+.detail-btn,
+.continue-btn {
+  display: inline-block;
+  padding: 9px 17px;
+  border: none;
+  border-radius: 6px;
+  background: #e87522;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.detail-btn:hover,
+.continue-btn:hover {
+  background: #c95d12;
+}
+
+/* Chưa có đơn hàng */
+.orders-empty {
+  padding: 55px 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 10px;
+}
+
+.empty-icon {
+  margin-bottom: 15px;
+  font-size: 55px;
+}
+
+.orders-empty h2 {
+  color: #333;
+  font-size: 22px;
+}
+
+.orders-empty p {
+  margin: 12px 0 22px;
+  color: #888;
+}
+
+.back-to-menu {
+  display: inline-block;
+  margin-top: 25px;
+  color: #e87522;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.back-to-menu:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .orders-page {
+    padding: 25px 14px 40px;
+  }
+
+  .orders-title {
+    font-size: 24px;
+  }
+
+  .order-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 15px;
+  }
+
+  .order-image {
+    width: 85px;
+    height: 85px;
+  }
+
+  .order-main-info {
+    flex: 1;
+    width: calc(100% - 100px);
+  }
+
+  .order-side-info {
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+  }
+
+  .order-side-info .order-total {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 400px) {
+  .filter-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .order-image {
+    width: 70px;
+    height: 70px;
+  }
+
+  .order-main-info h3 {
+    font-size: 15px;
+  }
+}

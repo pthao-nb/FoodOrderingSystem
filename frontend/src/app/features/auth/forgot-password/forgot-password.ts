@@ -13,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './forgot-password.css'
 })
 export class ForgotPassword {
+  passwordPattern = /^(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s]).{6,}$/;
   step = 1;
 
   taikhoan = '';
@@ -81,6 +82,12 @@ export class ForgotPassword {
 
     if (this.matkhauMoi.length < 6) {
       this.errorMessage = 'Mật khẩu phải có ít nhất 6 ký tự.';
+      return;
+    }
+
+    if (!this.passwordPattern.test(this.matkhauMoi)) {
+      this.errorMessage =
+        'Mật khẩu phải có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt.';
       return;
     }
 

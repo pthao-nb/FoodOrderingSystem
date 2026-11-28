@@ -182,3 +182,20 @@
     font-size: 23px;
   }
 }
+
+.forgot-password-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #007bff;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.forgot-password-button:disabled {
+  color: #999;
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}

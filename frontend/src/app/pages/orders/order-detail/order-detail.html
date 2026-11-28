@@ -1,0 +1,112 @@
+
+<div class="order-detail-page">
+  <div class="order-detail-container">
+
+    <a routerLink="/orders" class="back-btn">
+      ← Quay lại danh sách đơn hàng
+    </a>
+
+    <h1 class="page-title">Chi tiết đơn hàng</h1>
+
+    <!-- Đang tải -->
+    <div class="loading-message" *ngIf="loading">
+      Đang tải thông tin đơn hàng...
+    </div>
+
+    <!-- Lỗi -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Nội dung đơn hàng -->
+    <ng-container *ngIf="!loading && order">
+
+      <div class="detail-card">
+
+        <div class="detail-header">
+          <div>
+            <h2>Đơn hàng #{{ order.orderId }}</h2>
+            <p>
+              Ngày đặt:
+              {{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+
+          <span
+            class="order-status"
+            [ngClass]="{
+              'status-processing': order.status === 'Đang xử lý',
+              'status-shipping': order.status === 'Đang giao',
+              'status-delivered': order.status === 'Đã giao',
+              'status-cancelled': order.status === 'Đã hủy'
+            }">
+            {{ order.status }}
+          </span>
+        </div>
+
+        <!-- Thông tin giao hàng -->
+        <section class="detail-section">
+          <h3>Thông tin nhận hàng</h3>
+
+          <p>
+            <strong>Người nhận:</strong>
+            {{ order.receiverName || 'Chưa có thông tin' }}
+          </p>
+
+          <p>
+            <strong>Số điện thoại:</strong>
+            {{ order.receiverPhone || 'Chưa có thông tin' }}
+          </p>
+
+          <p>
+            <strong>Địa chỉ:</strong>
+            {{ order.deliveryAddress || 'Chưa có thông tin' }}
+          </p>
+        </section>
+
+        <!-- Danh sách món ăn -->
+        <section class="detail-section">
+          <h3>Sản phẩm đã đặt</h3>
+
+          <div class="order-item" *ngFor="let item of order.items">
+
+            <img
+              [src]="item.image || 'assets/img/no-image.png'"
+              [alt]="item.foodName"
+              class="food-image">
+
+            <div class="food-info">
+              <h4>{{ item.foodName }}</h4>
+              <p>Số lượng: {{ item.quantity }}</p>
+              <p>
+                Đơn giá:
+                {{ item.unitPrice | number:'1.0-0' }}đ
+              </p>
+            </div>
+
+            <strong class="item-subtotal">
+              {{ item.subtotal | number:'1.0-0' }}đ
+            </strong>
+
+          </div>
+
+          <div class="order-total">
+            <span>Tổng thanh toán</span>
+            <strong>
+              {{ order.total | number:'1.0-0' }}đ
+            </strong>
+          </div>
+        </section>
+
+        <!-- Ngày giao hàng -->
+        <section class="delivery-date" *ngIf="order.deliveryDate">
+          <strong>Ngày giao hàng:</strong>
+          {{ order.deliveryDate | date:'dd/MM/yyyy HH:mm' }}
+        </section>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+</div>

@@ -138,4 +138,14 @@ export class AuthService {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
   }
+
+  // Kiểm tra tài khoản có tồn tại khi chọn Quên mật khẩu
+  checkAccount(taikhoan: string): Observable<{ exists: boolean }> {
+    return this.http.get<{ exists: boolean }>(
+      `${this.apiUrl}/check-account`,
+      {
+        params: { taikhoan }
+      }
+    );
+  }
 }

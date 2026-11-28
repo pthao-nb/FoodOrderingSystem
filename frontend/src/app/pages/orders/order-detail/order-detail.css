@@ -1,0 +1,223 @@
+
+.order-detail-page {
+  min-height: 70vh;
+  padding: 40px 20px 60px;
+  background: #fffaf5;
+}
+
+.order-detail-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin-bottom: 25px;
+  color: #3b2418;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.loading-message,
+.error-message {
+  padding: 18px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.loading-message {
+  background: #fff2df;
+  color: #8a5425;
+}
+
+.error-message {
+  background: #ffe8e8;
+  color: #c0392b;
+}
+
+.detail-card {
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #f0e2d5;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(80, 45, 20, 0.05);
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f1e8df;
+}
+
+.detail-header h2 {
+  margin: 0;
+  color: #442719;
+  font-size: 21px;
+}
+
+.detail-header p {
+  margin: 8px 0 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.order-status {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-processing {
+  background: #fff1d6;
+  color: #b7791f;
+}
+
+.status-shipping {
+  background: #e3f0ff;
+  color: #2874b8;
+}
+
+.status-delivered {
+  background: #e2f5e9;
+  color: #27834a;
+}
+
+.status-cancelled {
+  background: #ffe5e5;
+  color: #c0392b;
+}
+
+.detail-section {
+  padding: 22px 0;
+  border-bottom: 1px solid #f1e8df;
+}
+
+.detail-section h3 {
+  margin: 0 0 16px;
+  color: #442719;
+  font-size: 18px;
+}
+
+.detail-section > p {
+  margin: 10px 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.detail-section > p strong {
+  display: inline-block;
+  min-width: 125px;
+  color: #442719;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f5eee8;
+}
+
+.food-image {
+  width: 85px;
+  height: 75px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.food-info {
+  flex: 1;
+}
+
+.food-info h4 {
+  margin: 0 0 8px;
+  color: #442719;
+  font-size: 15px;
+}
+
+.food-info p {
+  margin: 4px 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.item-subtotal {
+  color: #d35400;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  color: #442719;
+  font-size: 16px;
+}
+
+.order-total strong {
+  color: #d35400;
+  font-size: 22px;
+}
+
+.delivery-date {
+  padding-top: 20px;
+  color: #27834a;
+  font-size: 14px;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-top: 25px;
+  color: #a94b16;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.back-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .order-detail-page {
+    padding: 25px 14px 40px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .detail-card {
+    padding: 17px;
+  }
+
+  .detail-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-item {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .food-image {
+    width: 70px;
+    height: 65px;
+  }
+
+  .item-subtotal {
+    width: 100%;
+    text-align: right;
+  }
+
+  .detail-section > p strong {
+    min-width: 105px;
+  }
+}

@@ -116,4 +116,99 @@ public class OrderService(FoodOrderingDbContext context) : IOrderService
             })
             .FirstOrDefaultAsync();
     }
+
+    
+    public async Task<List<OrderListDto>> GetOrdersByUserAsync(int userId)
+    {
+        return await context.Orders
+            .Where(o => o.UID == userId)
+            .Select(o => new OrderListDto
+            {
+                OrderId = o.MaDH,
+                OrderDate = o.Ngaydat,
+                DeliveryDate = o.Ngaygiao,
+                Status = o.TinhtrangDH,
+                ReceiverName = o.TenNguoiNhan,
+
+                // Tổng tiền đơn hàng
+                Total = o.OrderDetails.Sum(d => d.DonGia * d.SoLuong),
+
+                // Tên món đầu tiên
+                FirstFoodName = o.OrderDetails
+                    .OrderBy(d => d.MaCTDH)
+                    .Select(d => d.Food != null ? d.Food.TenMon : null)
+                    .FirstOrDefault(),
+
+                // Hình ảnh món đầu tiên
+                FirstFoodImage = o.OrderDetails
+                    .OrderBy(d => d.MaCTDH)
+                    .Select(d => d.Food != null ? d.Food.Anh : null)
+                    .FirstOrDefault(),
+
+                // Tổng số lượng món trong đơn hàng
+                ItemCount = o.OrderDetails.Sum(d => (int?)d.SoLuong) ?? 0
+            })
+            .OrderByDescending(o => o.OrderDate)
+            .ToListAsync();
+    }
+
+    public async Task<OrderDetailDto?> GetOrderDetailAsync(
+        int userId,
+        int orderId)
+    {
+        return await context.Orders
+            .Where(o => o.MaDH == orderId && o.UID == userId)
+            .Select(o => new OrderDetailDto
+            {
+                OrderId = o.MaDH,
+                OrderDate = o.Ngaydat,
+                DeliveryDate = o.Ngaygiao,
+                Status = o.TinhtrangDH,
+                ReceiverName = o.TenNguoiNhan,
+                ReceiverPhone = o.SDTNguoiNhan,
+                DeliveryAddress = o.DiaChiGiaoHang,
+
+                Total = o.OrderDetails.Sum(d => d.DonGia * d.SoLuong),
+
+                Items = o.OrderDetails.Select(d => new OrderItemDto
+                {
+                    FoodId = d.MaMon,
+                    FoodName = d.Food != null ? d.Food.TenMon : string.Empty,
+                    Image = d.Food != null ? d.Food.Anh : null,
+                    Quantity = d.SoLuong,
+                    UnitPrice = d.DonGia,
+                    Subtotal = d.DonGia * d.SoLuong
+                }).ToList()
+            })
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> UpdateOrderStatusAsync(int orderId, string status)
+    {
+        var allowedStatuses = new[]
+        {
+            "Đang xử lý",
+            "Đang giao",
+            "Đã giao",
+            "Đã hủy"
+        };
+
+        if (!allowedStatuses.Contains(status))
+            return false;
+
+        var order = await context.Orders
+            .FirstOrDefaultAsync(o => o.MaDH == orderId);
+
+        if (order == null)
+            return false;
+
+        order.TinhtrangDH = status;
+
+        if (status == "Đã giao")
+            order.Ngaygiao = DateTime.Now;
+
+        await context.SaveChangesAsync();
+
+        return true;
+    }
 }

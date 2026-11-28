@@ -59,4 +59,61 @@ public class OrderController(IOrderService orderService) : ControllerBase
 
         return Ok(result);
     }
+
+    // Lấy danh sách đơn hàng của người dùng
+    [HttpGet]
+    public async Task<IActionResult> GetOrders()
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var result = await orderService.GetOrdersByUserAsync(userId);
+
+        return Ok(result);
+    }
+
+    // Lấy chi tiết đơn hàng
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetOrderDetail(int id)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var result = await orderService.GetOrderDetailAsync(userId, id);
+
+        if (result == null)
+        {
+            return NotFound(new
+            {
+                message = "Không tìm thấy đơn hàng."
+            });
+        }
+
+        return Ok(result);
+    }
+
+    // Admin cập nhật trạng thái đơn hàng
+    [Authorize(Roles = "admin")]
+    [HttpPut("{id:int}/status")]
+    public async Task<IActionResult> UpdateOrderStatus(
+        int id,
+        UpdateOrderStatusDto dto)
+    {
+        var result = await orderService.UpdateOrderStatusAsync(
+            id,
+            dto.Status);
+
+        if (!result)
+        {
+            return BadRequest(new
+            {
+                message = "Không thể cập nhật trạng thái đơn hàng."
+            });
+        }
+
+        return Ok(new
+        {
+            message = "Cập nhật trạng thái đơn hàng thành công."
+        });
+    }
 }

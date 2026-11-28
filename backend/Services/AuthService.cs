@@ -154,5 +154,17 @@ namespace backend.Services
 
             return (true, "Đổi mật khẩu thành công!");
         }
+
+        // Kiểm tra tài khoản có tồn tại hay không
+        public async Task<bool> CheckAccountExistsAsync(string taikhoan)
+        {
+            if (string.IsNullOrWhiteSpace(taikhoan))
+                return false;
+
+            string account = taikhoan.Trim();
+
+            return await _context.Users
+                .AnyAsync(u => u.Taikhoan == account);
+        }
     }
 }

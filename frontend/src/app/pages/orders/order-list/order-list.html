@@ -1,0 +1,144 @@
+
+<div class="orders-page">
+  <div class="orders-container">
+
+    <a routerLink="/menu" class="back-to-menu">
+      ← Tiếp tục mua hàng
+    </a>
+
+    <h1 class="orders-title">Lịch sử mua hàng</h1>
+
+    <!-- Lọc trạng thái đơn hàng -->
+    <div class="order-filters">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Tất cả'"
+        (click)="filterOrders('Tất cả')">
+        Tất cả
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Đang xử lý'"
+        (click)="filterOrders('Đang xử lý')">
+        Đang xử lý
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Đang giao'"
+        (click)="filterOrders('Đang giao')">
+        Đang giao
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Đã giao'"
+        (click)="filterOrders('Đã giao')">
+        Đã giao
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Đã hủy'"
+        (click)="filterOrders('Đã hủy')">
+        Đã hủy
+      </button>
+    </div>
+
+    <!-- Đang tải -->
+    <div class="orders-loading" *ngIf="loading">
+      Đang tải danh sách đơn hàng...
+    </div>
+
+    <!-- Thông báo lỗi -->
+    <div class="orders-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Danh sách đơn hàng -->
+    <div
+      class="orders-list"
+      *ngIf="!loading && !errorMessage && filteredOrders.length > 0">
+
+      <div class="order-card" *ngFor="let order of filteredOrders">
+
+        <!-- Ảnh món ăn -->
+        <div class="order-image">
+          <img
+            [src]="order.firstFoodImage"
+            [alt]="order.firstFoodName || 'Món ăn'"
+            onerror="this.src='assets/img/no-image.png'">
+        </div>
+
+        <!-- Thông tin đơn hàng -->
+        <div class="order-main-info">
+          <h3>Đơn hàng #{{ order.orderId }}</h3>
+
+          <p class="food-name">
+            {{ order.firstFoodName || 'Không có thông tin món ăn' }}
+          </p>
+
+          <p class="item-count">
+            {{ order.itemCount }} món
+          </p>
+
+          <p class="order-date">
+            Ngày đặt:
+            {{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}
+          </p>
+        </div>
+
+        <!-- Trạng thái và tổng tiền -->
+        <div class="order-side-info">
+          <span
+            class="order-status"
+            [ngClass]="{
+              'status-processing': order.status === 'Đang xử lý',
+              'status-shipping': order.status === 'Đang giao',
+              'status-delivered': order.status === 'Đã giao',
+              'status-cancelled': order.status === 'Đã hủy'
+            }">
+            {{ order.status }}
+          </span>
+
+          <p class="order-total">
+            {{ order.total | number:'1.0-0' }}đ
+          </p>
+
+          <a
+            [routerLink]="['/orders', order.orderId]"
+            class="detail-btn">
+            Xem chi tiết
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Không có đơn hàng phù hợp -->
+    <div
+      class="orders-empty"
+      *ngIf="!loading && !errorMessage && filteredOrders.length === 0">
+
+      <div class="empty-icon">📦</div>
+      <h2>
+        {{ orders.length === 0
+          ? 'Bạn chưa có đơn hàng nào'
+          : 'Không có đơn hàng ở trạng thái này' }}
+      </h2>
+
+      <p>Hãy khám phá thực đơn và đặt những món ăn yêu thích nhé!</p>
+
+      <a routerLink="/menu" class="continue-btn">
+        Khám phá thực đơn
+      </a>
+    </div>
+
+  </div>
+</div>

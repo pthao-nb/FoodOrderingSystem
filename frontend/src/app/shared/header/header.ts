@@ -78,6 +78,9 @@ export class Header {
   logout(): void {
     this.authService.logout();
 
+    // Xóa số lượng giỏ hàng trên Header ngay khi đăng xuất
+    this.cartService.clearCartCount();
+
     this.isLoggedIn = false;
     this.userName = '';
     this.userRole = '';
