@@ -51,7 +51,7 @@
               class="quantity-btn"
               (click)="decreaseQuantity(item)"
               [disabled]="item.quantity <= 1">
-              −
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
             </button>
 
             <span class="quantity-value">
@@ -63,7 +63,7 @@
               class="quantity-btn"
               (click)="increaseQuantity(item)"
               [disabled]="item.quantity >= 99">
-              +
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -75,7 +75,9 @@
             type="button"
             class="remove-btn"
             (click)="removeItem(item)"
-            title="Xóa sản phẩm">
+            title="Xóa sản phẩm"
+            aria-label="Xóa sản phẩm">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
             Xóa
           </button>
 
@@ -98,7 +100,7 @@
         </button>
 
         <a routerLink="/menu" class="continue-shopping">
-          ← Tiếp tục mua hàng
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Tiếp tục mua hàng
         </a>
       </div>
 
@@ -109,7 +111,7 @@
       class="cart-empty"
       *ngIf="!loading && !errorMessage && cartItems.length === 0">
 
-      <div class="empty-icon">🛒</div>
+      <div class="empty-icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></div>
 
       <h2>Giỏ hàng của bạn đang trống</h2>
 

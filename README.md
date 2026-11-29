@@ -104,10 +104,11 @@ FoodOrdering/
 
 ### Quản trị viên
 
--   Quản lý món ăn: thêm, xem, sửa và xóa.
--   Quản lý danh mục món ăn.
--   Xem và quản lý đơn đặt hàng.
--   Cập nhật trạng thái đơn hàng.
+-   Xem Dashboard với thống kê món ăn, đơn hàng, khách hàng, bình luận và đơn theo trạng thái.
+-   Quản lý món ăn: xem, thêm, sửa, xóa và tải ảnh lên.
+-   Xem danh sách/chi tiết đơn hàng và cập nhật trạng thái.
+-   Xem người dùng, cập nhật thông tin, vai trò và đặt lại mật khẩu.
+-   Xem danh sách bình luận theo món ăn.
 
 ## 4. Trạng thái đơn hàng
 
@@ -172,6 +173,7 @@ Các bảng dữ liệu dự kiến:
 -   `CartItems`: các món trong giỏ hàng.
 -   `Orders`: thông tin đơn hàng.
 -   `OrderDetails`: chi tiết từng món trong đơn hàng.
+-   `Binhluan`: bình luận của người dùng trên món ăn.
 
 Cấu trúc bảng, khóa chính, khóa ngoại và quan hệ sẽ được xác định cụ thể trong quá trình thiết kế database.
 

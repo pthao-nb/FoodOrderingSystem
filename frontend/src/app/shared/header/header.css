@@ -298,6 +298,15 @@
   justify-content: center;
 }
 
+.account-btn i {
+  font-size: 12px;
+}
+
+.mobile-toggle i,
+.mobile-close i {
+  line-height: 1;
+}
+
 .cart-badge {
   position: absolute;
   top: -8px;

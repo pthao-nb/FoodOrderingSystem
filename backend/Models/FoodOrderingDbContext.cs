@@ -17,6 +17,7 @@ namespace backend.Models
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderDetail> OrderDetails { get; set; }
+        public DbSet<Comment> Comments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -50,7 +51,7 @@ namespace backend.Models
 
                 entity.Property(f => f.TenMon)
                     .HasColumnName("Tenmon")
-                    .HasMaxLength(100)
+                    .HasMaxLength(150)
                     .IsRequired();
 
                 entity.Property(f => f.GiaBan)
@@ -223,6 +224,35 @@ namespace backend.Models
                 entity.HasOne(d => d.Food)
                     .WithMany()
                     .HasForeignKey(d => d.MaMon)
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<Comment>(entity =>
+            {
+                entity.ToTable("Binhluan");
+
+                entity.HasKey(c => c.MaBL);
+
+                entity.Property(c => c.MaBL)
+                    .HasColumnName("MaBL")
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(c => c.UID).HasColumnName("UID");
+                entity.Property(c => c.MaMon).HasColumnName("Mamon");
+                entity.Property(c => c.Noidung)
+                    .HasColumnName("Noidung")
+                    .HasMaxLength(1000)
+                    .IsRequired();
+                entity.Property(c => c.Ngaytao).HasColumnName("Ngaytao");
+
+                entity.HasOne(c => c.User)
+                    .WithMany()
+                    .HasForeignKey(c => c.UID)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(c => c.Food)
+                    .WithMany()
+                    .HasForeignKey(c => c.MaMon)
                     .OnDelete(DeleteBehavior.NoAction);
             });
         }

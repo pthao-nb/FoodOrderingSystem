@@ -24,6 +24,11 @@
   margin-bottom: 12px;
 }
 
+.footer-col h2 i {
+  margin-right: 5px;
+  color: #ffb84d;
+}
+
 .footer-col h4 {
   color: #fff;
   font-size: 16px;
@@ -61,6 +66,12 @@
 .contact-info li {
   font-size: 14px;
   color: #bbb;
+}
+
+.contact-info i {
+  display: inline-block;
+  width: 20px;
+  color: #ffb84d;
 }
 
 .social-links {

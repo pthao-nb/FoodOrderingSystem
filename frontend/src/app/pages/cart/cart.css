@@ -124,6 +124,10 @@
   color: #e53935;
 }
 
+.remove-btn i {
+  margin-right: 5px;
+}
+
 .cart-summary {
   width: 350px;
   max-width: 100%;
@@ -187,6 +191,7 @@
 .empty-icon {
   font-size: 65px;
   margin-bottom: 15px;
+  color: #e87522;
 }
 
 .cart-empty h2 {

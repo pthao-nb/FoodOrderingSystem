@@ -1,6 +1,21 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
+  {
+    path: 'admin/orders/:id',
+    canActivate: [adminGuard],
+    title: 'Chi tiết đơn hàng - Quản trị',
+    loadComponent: () =>
+      import('./pages/admin/admin').then(m => m.Admin)
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    title: 'Quản trị - TFood',
+    loadComponent: () =>
+      import('./pages/admin/admin').then(m => m.Admin)
+  },
   {
     path: 'menu',
     loadComponent: () => import('./pages/menu/menu').then(m => m.Menu),

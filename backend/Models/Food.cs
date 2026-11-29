@@ -12,7 +12,7 @@ namespace backend.Models
 
         [Column("Tenmon")]
         [Required]
-        [MaxLength(100)]
+        [MaxLength(150)]
         public string TenMon { get; set; } = string.Empty;
 
         [Column("Giaban", TypeName = "decimal(10,2)")]

@@ -23,6 +23,7 @@ builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // 4. Cấu hình JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -81,6 +82,7 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
+Directory.CreateDirectory(builder.Environment.WebRootPath);
 var app = builder.Build();
 
 // 8. Hiển thị Swagger trong môi trường Development
@@ -92,6 +94,8 @@ if (app.Environment.IsDevelopment())
 
 // 9. Chuyển hướng HTTP sang HTTPS
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 // 10. Áp dụng CORS
 app.UseCors("AllowAngular");

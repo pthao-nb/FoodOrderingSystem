@@ -1,0 +1,414 @@
+<div class="admin-page">
+  <header class="admin-topbar">
+    <a class="admin-brand" routerLink="/">
+      <img src="/assets/img/logo.jpg" alt="">
+      <span>TFood</span>
+    </a>
+    <div class="admin-header-actions">
+      <a routerLink="/" class="topbar-button">
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Trang chủ
+      </a>
+      <button type="button" class="topbar-button" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Đăng xuất
+      </button>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <nav aria-label="Khu vực quản trị">
+        @for (item of sections; track item.id) {
+          <button
+            type="button"
+            class="admin-nav-item"
+            [class.active]="section === item.id"
+            [attr.aria-current]="section === item.id ? 'page' : null"
+            (click)="selectSection(item.id)">
+            <i [class]="'nav-icon ' + item.iconClass" aria-hidden="true"></i>
+            <span>{{ item.label }}</span>
+          </button>
+        }
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+
+  @if (errorMessage) {
+    <div class="notice error" role="alert">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="notice success" role="status">{{ successMessage }}</div>
+  }
+  @if (loading) {
+    <div class="loading">Đang tải dữ liệu...</div>
+  }
+
+  @if (orderDetailPage) {
+    <section class="admin-section">
+      <div class="section-heading">
+        <div>
+          <h2>Chi tiết đơn hàng</h2>
+          @if (selectedOrder) {
+            <p class="muted">Mã đơn #{{ selectedOrder.orderId }}</p>
+          }
+        </div>
+        <button type="button" class="button secondary" (click)="backToOrders()">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          Quay lại danh sách
+        </button>
+      </div>
+
+      @if (selectedOrder) {
+        <article class="panel order-detail">
+          <h3>Thông tin đơn hàng</h3>
+          <div class="detail-grid">
+            <p><strong>Khách hàng:</strong> {{ selectedOrder.customerName }}</p>
+            <p><strong>Email:</strong> {{ selectedOrder.customerEmail || '—' }}</p>
+            <p><strong>SĐT khách:</strong> {{ selectedOrder.customerPhone || '—' }}</p>
+            <p><strong>Người nhận:</strong> {{ selectedOrder.receiverName || '—' }}</p>
+            <p><strong>SĐT nhận:</strong> {{ selectedOrder.receiverPhone || '—' }}</p>
+            <p><strong>Địa chỉ giao:</strong> {{ selectedOrder.deliveryAddress || '—' }}</p>
+            <p><strong>Ngày đặt:</strong> {{ selectedOrder.orderDate | date:'dd/MM/yyyy HH:mm' }}</p>
+            <p><strong>Ngày giao:</strong> {{ selectedOrder.deliveryDate ? (selectedOrder.deliveryDate | date:'dd/MM/yyyy HH:mm') : '—' }}</p>
+            <p><strong>Trạng thái:</strong> {{ selectedOrder.status }}</p>
+          </div>
+          <h3>Các món trong đơn</h3>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Món</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+              <tbody>
+                @for (item of selectedOrder.items; track item.foodId) {
+                  <tr>
+                    <td>{{ item.foodName }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ formatPrice(item.unitPrice) }}</td>
+                    <td>{{ formatPrice(item.subtotal) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot><tr><th colspan="3">Tổng cộng</th><th>{{ formatPrice(selectedOrder.total) }}</th></tr></tfoot>
+            </table>
+          </div>
+        </article>
+      }
+    </section>
+  } @else {
+  @if (section === 'dashboard') {
+    <section class="admin-section">
+      @if (dashboard) {
+        <div class="stats-grid">
+          <article class="stat-card">
+            <h3>Tổng món ăn</h3>
+            <strong>{{ dashboard.foodCount }}</strong>
+          </article>
+          <article class="stat-card">
+            <h3>Tổng đơn hàng</h3>
+            <strong>{{ dashboard.orderCount }}</strong>
+          </article>
+          <article class="stat-card">
+            <h3>Tổng khách hàng</h3>
+            <strong>{{ dashboard.customerCount }}</strong>
+          </article>
+          <article class="stat-card">
+            <h3>Tổng bình luận</h3>
+            <strong>{{ dashboard.commentCount }}</strong>
+          </article>
+        </div>
+
+        <section class="chart-container">
+          <h2>Đơn hàng theo trạng thái</h2>
+            @if (dashboard.ordersByStatus.length) {
+              <div class="order-chart">
+                <div class="chart-donut" [style.background]="statusGradient()">
+                  <div class="chart-total">
+                    <strong>{{ dashboard.orderCount }}</strong>
+                    <span>Đơn hàng</span>
+                  </div>
+                </div>
+                <div class="chart-legend">
+                @for (item of dashboard.ordersByStatus; track item.status) {
+                  <div class="legend-item">
+                    <span class="legend-color" [style.background]="statusColor(item.status)"></span>
+                    <span>{{ item.status }}</span>
+                    <strong>{{ item.count }}</strong>
+                  </div>
+                }
+                </div>
+              </div>
+            } @else {
+              <p class="muted">Chưa có đơn hàng.</p>
+            }
+        </section>
+      }
+    </section>
+  }
+
+  @if (section === 'foods') {
+    <section class="admin-section">
+      <div class="section-heading">
+        <div>
+          <h2>Quản lý món ăn</h2>
+          <p class="muted">Thêm, chỉnh sửa hoặc xóa món khỏi thực đơn.</p>
+        </div>
+        <button type="button" class="button primary" (click)="startAddFood()">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          Thêm món ăn
+        </button>
+      </div>
+
+      <form class="panel editor-form" (ngSubmit)="saveFood()">
+        <h3>{{ editingFoodId === null ? 'Thêm món ăn mới' : 'Chỉnh sửa món ăn' }}</h3>
+        <div class="form-grid">
+          <label>
+            Tên món
+            <input name="foodName" [(ngModel)]="foodForm.foodName" required maxlength="100">
+          </label>
+          <label>
+            Loại món
+            <select name="categoryId" [(ngModel)]="foodForm.categoryId" required>
+              <option [ngValue]="0" disabled>Chọn loại món</option>
+              @for (category of categories; track category.categoryId) {
+                <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Giá bán (VNĐ)
+            <input name="price" type="number" min="1" step="1" [(ngModel)]="foodForm.price" required>
+          </label>
+          <label>
+            Giá gốc (VNĐ)
+            <input name="originalPrice" type="number" min="0" step="1" [(ngModel)]="foodForm.originalPrice">
+          </label>
+          <label class="wide">
+            Mô tả
+            <textarea name="description" rows="3" maxlength="500" [(ngModel)]="foodForm.description"></textarea>
+          </label>
+          <label>
+            Hoặc tải ảnh lên (JPG, PNG, WebP; tối đa 5 MB)
+            <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" (change)="onImageSelected($event)">
+            @if (selectedImage) {
+              <small class="muted">Đã chọn: {{ selectedImage.name }}</small>
+            }
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="button primary" [disabled]="savingFood">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            {{ savingFood ? 'Đang lưu...' : 'Lưu món ăn' }}
+          </button>
+          @if (editingFoodId !== null) {
+            <button type="button" class="button secondary" (click)="startAddFood()">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i> Hủy chỉnh sửa
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Mã</th><th>Món ăn</th><th>Giá</th><th>Loại</th><th>Ảnh</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+              @for (food of foods; track food.foodId) {
+                <tr>
+                  <td>{{ food.foodId }}</td>
+                  <td class="primary-cell">{{ food.foodName }}</td>
+                  <td>{{ formatPrice(food.price) }}</td>
+                  <td>{{ food.categoryName || '—' }}</td>
+                  <td>
+                    @if (food.imageUrl) {
+                      <img class="food-thumb" [src]="imageUrl(food.imageUrl)" [alt]="food.foodName">
+                    } @else { — }
+                  </td>
+                  <td class="actions">
+                    <button type="button" class="button small secondary" (click)="startEditFood(food)">
+                      <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Sửa
+                    </button>
+                    <button type="button" class="button small danger" (click)="deleteFood(food)">
+                      <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Xóa
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!loading) { <tr><td colspan="6" class="empty">Chưa có món ăn.</td></tr> }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (section === 'orders') {
+    <section class="admin-section">
+      <div class="section-heading">
+        <div>
+          <h2>Quản lý đơn hàng</h2>
+          <p class="muted">Xem nội dung đơn và cập nhật trạng thái xử lý.</p>
+        </div>
+      </div>
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Mã</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+              @for (order of orders; track order.orderId) {
+                <tr>
+                  <td>#{{ order.orderId }}</td>
+                  <td class="primary-cell">{{ order.customerName }}</td>
+                  <td>{{ order.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ formatPrice(order.total) }}</td>
+                  <td>
+                    <select
+                      class="status-select"
+                      [name]="'status-' + order.orderId"
+                      [(ngModel)]="orderStatusDraft[order.orderId]">
+                      @for (status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="actions">
+                    <button type="button" class="button small primary" (click)="updateOrderStatus(order)">
+                      <i class="fa-solid fa-check" aria-hidden="true"></i> Cập nhật
+                    </button>
+                    <button type="button" class="button small secondary" (click)="viewOrder(order)">
+                      <i class="fa-solid fa-eye" aria-hidden="true"></i> Chi tiết
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!loading) { <tr><td colspan="6" class="empty">Chưa có đơn hàng.</td></tr> }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  }
+
+  @if (section === 'users') {
+    <section class="admin-section">
+      <div class="section-heading">
+        <div>
+          <h2>Quản lý người dùng</h2>
+          <p class="muted">Cập nhật thông tin, vai trò hoặc đặt mật khẩu mới.</p>
+        </div>
+      </div>
+
+      @if (editingUserId !== null) {
+        <form class="panel editor-form" (ngSubmit)="saveUser()">
+          <h3>Chỉnh sửa người dùng #{{ editingUserId }}</h3>
+          <div class="form-grid">
+            <label>Họ tên<input name="fullName" [(ngModel)]="userForm.fullName" required maxlength="100"></label>
+            <label>Tài khoản<input [value]="editingUserAccount" disabled></label>
+            <label>Email<input name="email" type="email" [(ngModel)]="userForm.email" maxlength="100"></label>
+            <label>Số điện thoại<input name="phone" type="tel" [(ngModel)]="userForm.phone" maxlength="15"></label>
+            <label>Vai trò
+              <select name="role" [(ngModel)]="userForm.role">
+                <option value="khach">Khách</option>
+                <option value="nhanvien">Nhân viên</option>
+                <option value="admin">Admin</option>
+              </select>
+            </label>
+            <label>Mật khẩu mới (để trống nếu không đổi)
+              <input name="newPassword" type="password" [(ngModel)]="userForm.newPassword" minlength="6" maxlength="72" autocomplete="new-password">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button primary" [disabled]="savingUser">
+              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+              {{ savingUser ? 'Đang lưu...' : 'Cập nhật' }}
+            </button>
+            <button type="button" class="button secondary" (click)="cancelEditUser()">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i> Hủy
+            </button>
+          </div>
+        </form>
+      }
+
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Họ tên</th><th>Tài khoản</th><th>Email</th><th>SĐT</th><th>Vai trò</th><th>Đơn</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody>
+              @for (user of users; track user.userId) {
+                <tr>
+                  <td>{{ user.userId }}</td>
+                  <td class="primary-cell">{{ user.fullName }}</td>
+                  <td>{{ user.account }}</td>
+                  <td>{{ user.email || '—' }}</td>
+                  <td>{{ user.phone || '—' }}</td>
+                  <td><span class="role-badge">{{ user.role }}</span></td>
+                  <td>{{ user.orderCount }}</td>
+                  <td class="actions">
+                    <button type="button" class="button small secondary" (click)="startEditUser(user)">
+                      <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Sửa
+                    </button>
+                    <button
+                      type="button"
+                      class="button small danger"
+                      [disabled]="user.orderCount > 0 || user.userId === currentUserId"
+                      [title]="user.orderCount > 0 ? 'Không thể xóa người dùng đã có lịch sử đơn hàng' : user.userId === currentUserId ? 'Không thể xóa tài khoản đang đăng nhập' : 'Xóa người dùng'"
+                      (click)="deleteUser(user)">
+                      <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Xóa
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!loading) { <tr><td colspan="8" class="empty">Chưa có người dùng.</td></tr> }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (section === 'comments') {
+    <section class="admin-section">
+      <div class="section-heading">
+        <div>
+          <h2>Quản lý bình luận</h2>
+          <p class="muted">Danh sách bình luận của khách hàng theo món ăn.</p>
+        </div>
+      </div>
+      <div class="panel table-panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Mã</th><th>Khách hàng</th><th>Món ăn</th><th>Nội dung</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              @for (comment of comments; track comment.commentId) {
+                <tr>
+                  <td>{{ comment.commentId }}</td>
+                  <td class="primary-cell">{{ comment.customerName }}</td>
+                  <td>{{ comment.foodName }}</td>
+                  <td class="comment-content">{{ comment.content }}</td>
+                  <td>{{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <button type="button" class="button small danger" (click)="deleteComment(comment)">
+                      <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Xóa
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!loading) { <tr><td colspan="6" class="empty">Chưa có bình luận.</td></tr> }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+  }
+    </main>
+  </div>
+</div>

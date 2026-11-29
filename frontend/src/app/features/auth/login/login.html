@@ -40,7 +40,7 @@
             (click)="togglePassword()"
             [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
           >
-            <span>👁</span>
+            <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
           </button>
         </div>
 

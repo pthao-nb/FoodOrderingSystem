@@ -3,7 +3,7 @@
   <div class="orders-container">
 
     <a routerLink="/menu" class="back-to-menu">
-      ← Tiếp tục mua hàng
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Tiếp tục mua hàng
     </a>
 
     <h1 class="orders-title">Lịch sử mua hàng</h1>
@@ -126,7 +126,7 @@
       class="orders-empty"
       *ngIf="!loading && !errorMessage && filteredOrders.length === 0">
 
-      <div class="empty-icon">📦</div>
+      <div class="empty-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
       <h2>
         {{ orders.length === 0
           ? 'Bạn chưa có đơn hàng nào'

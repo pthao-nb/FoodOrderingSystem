@@ -65,6 +65,7 @@ export class Login {
           error.error?.message ||
           'Tài khoản hoặc mật khẩu không chính xác!';
 
+        this.cdr.detectChanges();
         console.error('Lỗi đăng nhập:', error);
       }
     });

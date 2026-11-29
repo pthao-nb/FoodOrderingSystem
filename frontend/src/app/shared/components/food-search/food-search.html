@@ -4,7 +4,9 @@
     aria-label="Tìm kiếm món ăn" role="combobox" aria-autocomplete="list" [attr.aria-expanded]="open()"
     [attr.aria-controls]="idPrefix() + '-suggestions'"
     [attr.aria-activedescendant]="activeIndex() >= 0 ? idPrefix() + '-option-' + activeIndex() : null" />
-  <button class="search-btn" type="submit" aria-label="Tìm kiếm">🔍</button>
+  <button class="search-btn" type="submit" aria-label="Tìm kiếm">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  </button>
   @if (open()) {
     <div class="suggestion-panel">
       @if (loading()) { <p role="status">Đang tìm món...</p> }
