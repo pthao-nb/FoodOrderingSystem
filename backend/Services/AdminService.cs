@@ -63,6 +63,10 @@ public class AdminService(
     public async Task<(FoodDto? Food, string? Error)> CreateFoodAsync(
         AdminFoodWriteDto request, string publicBaseUrl)
     {
+        var priceError = ValidateFoodPrice(request.Price, request.OriginalPrice);
+        if (priceError != null)
+            return (null, priceError);
+
         if (!await context.Categories.AnyAsync(
             category => category.CategoryId == request.CategoryId))
             return (null, "Không tìm thấy loại món ăn.");
@@ -98,6 +102,10 @@ public class AdminService(
     public async Task<(FoodDto? Food, string? Error)> UpdateFoodAsync(
         int id, AdminFoodWriteDto request, string publicBaseUrl)
     {
+        var priceError = ValidateFoodPrice(request.Price, request.OriginalPrice);
+        if (priceError != null)
+            return (null, priceError);
+
         var food = await context.Foods.FirstOrDefaultAsync(item => item.MaMon == id);
         if (food == null)
             return (null, "Không tìm thấy món ăn.");
@@ -390,6 +398,14 @@ public class AdminService(
                 header[9] == 'E' && header[10] == 'B' && header[11] == 'P',
             _ => false
         };
+    }
+
+    private static string? ValidateFoodPrice(decimal price, decimal? originalPrice)
+    {
+        if (originalPrice is > 0 && price > originalPrice.Value)
+            return "Giá gốc phải lớn hơn hoặc bằng giá bán (hoặc để trống nếu không giảm giá).";
+
+        return null;
     }
 
     private static string? Normalize(string? value)

@@ -197,10 +197,28 @@ export class Admin implements OnInit {
       return;
     }
 
+    const rawOriginal = this.foodForm.originalPrice;
+    const hasOriginal = rawOriginal !== null && rawOriginal !== undefined &&
+      String(rawOriginal).trim() !== '';
+    const originalPrice = hasOriginal ? Number(rawOriginal) : null;
+
+    if (originalPrice !== null && (Number.isNaN(originalPrice) || originalPrice < 0)) {
+      this.errorMessage = 'Giá gốc không hợp lệ.';
+      return;
+    }
+
+    if (originalPrice !== null && originalPrice > 0 &&
+        this.foodForm.price > originalPrice) {
+      this.errorMessage =
+        'Giá gốc phải lớn hơn hoặc bằng giá bán (hoặc để trống nếu không giảm giá).';
+      return;
+    }
+
     this.savingFood = true;
     const id = this.editingFoodId;
     const request = {
       ...this.foodForm,
+      originalPrice,
       foodName: this.foodForm.foodName.trim(),
       description: this.foodForm.description.trim(),
       imageUrl: this.foodForm.imageUrl.trim()
