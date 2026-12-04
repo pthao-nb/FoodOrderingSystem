@@ -46,6 +46,10 @@ export class FoodService {
     return this.http.get<Food[]>(this.apiUrl);
   }
 
+  getDeals(): Observable<Food[]> {
+    return this.http.get<Food[]>(`${this.apiUrl}/deals`);
+  }
+
   getFoodById(id: number): Observable<Food> {
     return this.http.get<Food>(`${this.apiUrl}/${id}`);
   }

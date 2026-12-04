@@ -1,5 +1,114 @@
 <main>
-  <h1>Khuyến mãi</h1>
-  <p>Nội dung khuyến mãi đang được cập nhật.</p>
-  <a routerLink="/menu">Khám phá thực đơn</a>
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="page-title">
+        <span class="icon" aria-hidden="true">🔥</span>
+        Khuyến mãi cực cháy
+      </h1>
+      <div class="badge-hot">
+        Siêu
+        <span>giảm giá</span>
+      </div>
+    </div>
+
+    <div class="page-subtitle">
+      Các món đang có <strong>mức giá</strong> siêu ưu đãi so với <strong>giá gốc</strong>!
+    </div>
+
+    @if (loading()) {
+      <div class="status-box" role="status">
+        Đang tải danh sách món khuyến mãi...
+      </div>
+    } @else if (error()) {
+      <div class="status-box status-error" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn-retry" (click)="loadDeals()">
+          Thử lại
+        </button>
+      </div>
+    } @else if (promos().length === 0) {
+      <div class="no-promo">
+        <p>Hiện tại chưa có món nào đang khuyến mãi. Bạn quay lại sau nhé! 🥲</p>
+        <a routerLink="/menu" class="btn-menu-link">Khám phá thực đơn</a>
+      </div>
+    } @else {
+      <div class="promo-grid">
+        @for (p of promos(); track p.foodId) {
+          <article class="promo-card" (click)="openDetail(p.foodId)">
+            <a [routerLink]="['/food', p.foodId]" class="promo-img-wrap" (click)="$event.stopPropagation()">
+              <img
+                [src]="imageUrl(p.imageUrl)"
+                [alt]="p.foodName"
+                loading="lazy"
+                (error)="imageError($event)"
+              />
+              @if (p.discountPercent > 0) {
+                <div class="discount-tag">
+                  -{{ p.discountPercent }}%
+                  <span>GIẢM</span>
+                </div>
+              }
+            </a>
+
+            <div class="promo-body">
+              <h2 class="promo-name">
+                <a [routerLink]="['/food', p.foodId]" class="promo-name-link" (click)="$event.stopPropagation()">
+                  {{ p.foodName }}
+                </a>
+              </h2>
+
+              @if (p.description) {
+                <div class="promo-desc">
+                  {{ p.description }}
+                </div>
+              }
+
+              <div class="price-row">
+                <div class="price-current">
+                  {{ p.price | number:'1.0-0':'vi' }}₫
+                </div>
+                @if (p.originalPrice !== null) {
+                  <div class="price-old">
+                    {{ p.originalPrice | number:'1.0-0':'vi' }}₫
+                  </div>
+                }
+              </div>
+
+              @if (p.savedAmount > 0) {
+                <div class="saved">
+                  Tiết kiệm: {{ p.savedAmount | number:'1.0-0':'vi' }}₫
+                </div>
+              }
+
+              <div class="promo-footer">
+                <div class="code-label">
+                  Mã món: #{{ p.foodId }}
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-order"
+                  [disabled]="adding().has(p.foodId)"
+                  (click)="addToCart($event, p)"
+                >
+                  {{ adding().has(p.foodId) ? 'Đang thêm...' : 'Thêm giỏ' }}
+                  <span class="icon" aria-hidden="true">🛒</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+
+  <div
+    class="toast-added"
+    [class.show]="!!toastMessage()"
+    [class.error]="toastError()"
+    role="status"
+    aria-live="polite"
+  >
+    {{ toastMessage() }}
+  </div>
 </main>

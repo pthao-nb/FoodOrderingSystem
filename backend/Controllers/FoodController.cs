@@ -29,6 +29,15 @@ namespace backend.Controllers
             [FromQuery] MenuQuery query)
             => Ok(await _foodService.GetMenuAsync(query));
 
+        // GET: api/Food/deals
+        [HttpGet("deals")]
+        public async Task<ActionResult<List<FoodDto>>> GetDeals()
+        {
+            var deals = await _foodService.GetDealsAsync();
+
+            return Ok(deals);
+        }
+
         // GET: api/Food
         [HttpGet]
         public async Task<ActionResult<List<FoodDto>>> GetAllFoods()
