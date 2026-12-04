@@ -1,7 +1,9 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using backend.DTOs.Food;
 using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers
@@ -62,6 +64,49 @@ namespace backend.Controllers
             }
 
             return Ok(food);
+        }
+
+        // GET: api/Food/1/comments
+        [HttpGet("{id:int}/comments")]
+        public async Task<ActionResult<List<FoodCommentDto>>> GetComments(int id)
+        {
+            var comments = await _foodService.GetCommentsByFoodIdAsync(id);
+            if (comments == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy món ăn."
+                });
+            }
+
+            return Ok(comments);
+        }
+
+        // POST: api/Food/1/comments
+        [Authorize]
+        [HttpPost("{id:int}/comments")]
+        public async Task<ActionResult<FoodCommentDto>> AddComment(
+            int id,
+            [FromBody] CreateFoodCommentDto dto)
+        {
+            var uidClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(uidClaim, out var userId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Phiên đăng nhập không hợp lệ."
+                });
+            }
+
+            var result = await _foodService.AddCommentAsync(id, userId, dto.Content);
+            if (result.Comment == null)
+            {
+                return result.NotFound
+                    ? NotFound(new { message = result.Error })
+                    : BadRequest(new { message = result.Error });
+            }
+
+            return Created($"/api/Food/{id}/comments", result.Comment);
         }
     }
 }

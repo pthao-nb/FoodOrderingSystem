@@ -133,5 +133,65 @@ namespace backend.Services
                 })
                 .FirstOrDefaultAsync();
         }
+
+        public async Task<List<FoodCommentDto>?> GetCommentsByFoodIdAsync(int foodId)
+        {
+            if (!await _context.Foods.AsNoTracking().AnyAsync(f => f.MaMon == foodId))
+                return null;
+
+            return await _context.Comments
+                .AsNoTracking()
+                .Where(c => c.MaMon == foodId)
+                .OrderByDescending(c => c.Ngaytao)
+                .ThenByDescending(c => c.MaBL)
+                .Select(c => new FoodCommentDto
+                {
+                    CommentId = c.MaBL,
+                    CustomerName = c.User != null ? c.User.Hoten : "Khách hàng",
+                    Content = c.Noidung,
+                    CreatedAt = c.Ngaytao
+                })
+                .ToListAsync();
+        }
+
+        public async Task<(FoodCommentDto? Comment, string? Error, bool NotFound)> AddCommentAsync(
+            int foodId, int userId, string content)
+        {
+            var trimmed = content.Trim();
+            if (trimmed.Length == 0)
+                return (null, "Vui lòng nhập nội dung bình luận.", false);
+
+            if (trimmed.Length > 1000)
+                return (null, "Bình luận không được vượt quá 1000 ký tự.", false);
+
+            if (!await _context.Foods.AsNoTracking().AnyAsync(f => f.MaMon == foodId))
+                return (null, "Không tìm thấy món ăn.", true);
+
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.UID == userId);
+
+            if (user == null)
+                return (null, "Không tìm thấy tài khoản.", false);
+
+            var comment = new Comment
+            {
+                UID = userId,
+                MaMon = foodId,
+                Noidung = trimmed,
+                Ngaytao = DateTime.Now
+            };
+
+            _context.Comments.Add(comment);
+            await _context.SaveChangesAsync();
+
+            return (new FoodCommentDto
+            {
+                CommentId = comment.MaBL,
+                CustomerName = user.Hoten,
+                Content = comment.Noidung,
+                CreatedAt = comment.Ngaytao
+            }, null, false);
+        }
     }
 }

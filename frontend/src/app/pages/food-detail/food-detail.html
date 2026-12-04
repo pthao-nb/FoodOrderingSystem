@@ -113,5 +113,76 @@
         </div>
       </div>
     </section>
+
+    <section class="comments-section" aria-label="Bình luận món ăn">
+      <div class="comments-header">
+        <h2>
+          <i class="fa-regular fa-comments" aria-hidden="true"></i>
+          Bình luận ({{ comments().length }})
+        </h2>
+      </div>
+
+      @if (isLoggedIn) {
+        <form class="comment-form" (ngSubmit)="submitComment()">
+          <label for="commentInput" class="sr-only">Nội dung bình luận</label>
+          <textarea
+            id="commentInput"
+            name="commentContent"
+            rows="3"
+            maxlength="1000"
+            [(ngModel)]="commentContent"
+            placeholder="Chia sẻ cảm nhận của bạn về món ăn này..."
+            [disabled]="submittingComment()"
+          ></textarea>
+          <div class="comment-form-footer">
+            <span class="char-count">{{ commentContent.length }}/1000</span>
+            <button
+              type="submit"
+              class="comment-submit-btn"
+              [disabled]="submittingComment()"
+            >
+              {{ submittingComment() ? 'Đang gửi...' : 'Gửi bình luận' }}
+            </button>
+          </div>
+          @if (commentError()) {
+            <p class="comment-error" role="alert">{{ commentError() }}</p>
+          }
+          @if (commentMessage()) {
+            <p class="comment-success" role="status">{{ commentMessage() }}</p>
+          }
+        </form>
+      } @else {
+        <div class="comment-login-prompt">
+          Vui lòng <a routerLink="/login">đăng nhập</a> để bình luận về món ăn này.
+        </div>
+      }
+
+      @if (commentsLoading()) {
+        <p class="comments-status">Đang tải bình luận...</p>
+      } @else if (commentsError()) {
+        <div class="comments-status">
+          <p class="comment-error">{{ commentsError() }}</p>
+          <button type="button" class="comment-retry-btn" (click)="loadComments(item.foodId)">
+            Thử lại
+          </button>
+        </div>
+      } @else if (comments().length === 0) {
+        <p class="comments-status">
+          Chưa có bình luận nào cho món ăn này. Hãy là người đầu tiên bình luận!
+        </p>
+      } @else {
+        <div class="comment-list">
+          @for (comment of comments(); track comment.commentId) {
+            <article class="comment-item">
+              <div class="comment-meta">
+                <strong class="comment-author">{{ comment.customerName }}</strong>
+                <span class="comment-date">{{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <p class="comment-text">{{ comment.content }}</p>
+            </article>
+          }
+        </div>
+      }
+    </section>
   }
 </main>

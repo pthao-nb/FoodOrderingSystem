@@ -9,5 +9,7 @@ namespace backend.Services
         Task<List<FoodDto>> GetSuggestionsAsync(string keyword);
         Task<MenuResult> GetMenuAsync(MenuQuery query);
         Task<FoodDto?> GetFoodByIdAsync(int id);
+        Task<List<FoodCommentDto>?> GetCommentsByFoodIdAsync(int foodId);
+        Task<(FoodCommentDto? Comment, string? Error, bool NotFound)> AddCommentAsync(int foodId, int userId, string content);
     }
 }

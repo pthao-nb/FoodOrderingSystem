@@ -1,7 +1,8 @@
 
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AuthService } from './auth.service';
 
 export interface Food {
   foodId: number;
@@ -17,6 +18,12 @@ export interface Food {
 export interface Category { categoryId: number; categoryName: string; }
 export interface MenuResult { items: Food[]; totalCount: number; page: number; pageSize: number; }
 export interface MenuQuery { searchInDescription?: boolean; keyword: string; categoryId: string; priceRange: string; sort: string; page: number; }
+export interface FoodComment {
+  commentId: number;
+  customerName: string;
+  content: string;
+  createdAt: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +31,7 @@ export interface MenuQuery { searchInDescription?: boolean; keyword: string; cat
 export class FoodService {
   private readonly apiUrl = 'http://localhost:7008/api/Food';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private auth: AuthService) {}
 
   getSuggestions(keyword: string): Observable<Food[]> {
     return this.http.get<Food[]>(`${this.apiUrl}/suggestions`, { params: { keyword } });
@@ -52,5 +59,21 @@ export class FoodService {
 
   getFoodById(id: number): Observable<Food> {
     return this.http.get<Food>(`${this.apiUrl}/${id}`);
+  }
+
+  getComments(foodId: number): Observable<FoodComment[]> {
+    return this.http.get<FoodComment[]>(`${this.apiUrl}/${foodId}/comments`);
+  }
+
+  addComment(foodId: number, content: string): Observable<FoodComment> {
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
+    return this.http.post<FoodComment>(
+      `${this.apiUrl}/${foodId}/comments`,
+      { content },
+      { headers }
+    );
   }
 }
