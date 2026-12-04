@@ -42,13 +42,32 @@ public class OrderService(FoodOrderingDbContext context) : IOrderService
         if (user == null)
             return null;
 
-        // Lấy giỏ hàng và thông tin món ăn
-        var cartItems = await context.CartItems
-            .Where(c => c.UID == userId)
+        // Lấy giỏ hàng và thông tin món ăn (lọc theo danh sách món đã chọn nếu có)
+        var cartQuery = context.CartItems
+            .Where(c => c.UID == userId);
+
+        List<int>? selectedFoodIds = null;
+        if (request.FoodIds != null)
+        {
+            selectedFoodIds = request.FoodIds
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            if (selectedFoodIds.Count == 0)
+                return null;
+
+            cartQuery = cartQuery.Where(c => selectedFoodIds.Contains(c.MaMon));
+        }
+
+        var cartItems = await cartQuery
             .Include(c => c.Food)
             .ToListAsync();
 
         if (cartItems.Count == 0 || cartItems.Any(c => c.Food == null))
+            return null;
+
+        if (selectedFoodIds != null && cartItems.Count != selectedFoodIds.Count)
             return null;
 
         // Tính tổng tiền

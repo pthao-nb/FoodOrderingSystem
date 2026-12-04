@@ -1,4 +1,4 @@
-﻿
+
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -28,6 +28,7 @@ export class CartService {
   private auth = inject(AuthService);
 
   private apiUrl = 'http://localhost:7008/api/Cart';
+  private readonly selectedFoodIdsKey = 'selectedCartFoodIds';
 
   // Tổng số lượng món trong giỏ hàng
   cartCount = signal(0);
@@ -66,6 +67,37 @@ export class CartService {
   // Xóa số lượng khi đăng xuất
   clearCartCount(): void {
     this.cartCount.set(0);
+    this.clearSelectedFoodIds();
+  }
+
+  // Lấy danh sách foodId đã tích chọn để thanh toán
+  getSelectedFoodIds(): number[] {
+    try {
+      const raw = sessionStorage.getItem(this.selectedFoodIdsKey);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((id): id is number => Number.isInteger(id) && id > 0);
+    } catch {
+      return [];
+    }
+  }
+
+  // Lưu danh sách foodId đã tích chọn
+  setSelectedFoodIds(foodIds: number[]): void {
+    const unique = Array.from(
+      new Set(foodIds.filter((id) => Number.isInteger(id) && id > 0))
+    );
+    if (unique.length === 0) {
+      sessionStorage.removeItem(this.selectedFoodIdsKey);
+      return;
+    }
+    sessionStorage.setItem(this.selectedFoodIdsKey, JSON.stringify(unique));
+  }
+
+  // Xóa danh sách món đã chọn
+  clearSelectedFoodIds(): void {
+    sessionStorage.removeItem(this.selectedFoodIdsKey);
   }
 
   // 1. Lấy danh sách giỏ hàng

@@ -15,5 +15,7 @@ namespace backend.DTOs.Order
         [Required]
         [MaxLength(255)]
         public string Address { get; set; } = string.Empty;
+
+        public List<int>? FoodIds { get; set; }
     }
 }

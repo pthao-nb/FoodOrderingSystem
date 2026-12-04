@@ -20,6 +20,16 @@
       <div class="cart-list">
 
         <div class="cart-header">
+          <label class="cart-check select-all-label" title="Chọn tất cả">
+            <input
+              type="checkbox"
+              class="cart-checkbox"
+              [checked]="isAllSelected()"
+              (change)="toggleAll($event)"
+              aria-label="Chọn tất cả món ăn"
+            />
+            <span class="select-all-text">Chọn tất cả</span>
+          </label>
           <span>Sản phẩm</span>
           <span>Đơn giá</span>
           <span>Số lượng</span>
@@ -27,7 +37,20 @@
           <span></span>
         </div>
 
-        <div class="cart-item" *ngFor="let item of cartItems">
+        <div
+          class="cart-item"
+          *ngFor="let item of cartItems"
+          [class.selected]="isSelected(item.foodId)">
+
+          <div class="cart-check">
+            <input
+              type="checkbox"
+              class="cart-checkbox"
+              [checked]="isSelected(item.foodId)"
+              (change)="toggleItem(item.foodId, $event)"
+              [attr.aria-label]="'Chọn ' + item.foodName"
+            />
+          </div>
 
           <div class="cart-product">
             <img
@@ -87,17 +110,30 @@
 
       <!-- Tổng tiền -->
       <div class="cart-summary">
+        <div class="summary-meta">
+          <span>Đã chọn:</span>
+          <span>{{ selectedCount }} / {{ cartItems.length }} món</span>
+        </div>
+
         <div class="summary-row">
           <span>Tổng tiền:</span>
 
           <strong>
-            {{ total | number:'1.0-0' }}đ
+            {{ selectedTotal | number:'1.0-0' }}đ
           </strong>
         </div>
 
-        <button type="button" class="checkout-btn" routerLink="/checkout">
+        <button
+          type="button"
+          class="checkout-btn"
+          [disabled]="selectedCount === 0"
+          (click)="proceedToCheckout()">
           Thanh toán
         </button>
+
+        <p class="select-hint" *ngIf="selectedCount === 0">
+          Vui lòng tích chọn món muốn mua để thanh toán.
+        </p>
 
         <a routerLink="/menu" class="continue-shopping">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Tiếp tục mua hàng

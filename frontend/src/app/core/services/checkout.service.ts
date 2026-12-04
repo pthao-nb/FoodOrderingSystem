@@ -43,11 +43,12 @@ export class CheckoutService {
   createOrder(
     receiverName: string,
     phone: string,
-    address: string
+    address: string,
+    foodIds: number[]
   ): Observable<CreateOrderResult> {
     return this.http.post<CreateOrderResult>(
       this.apiUrl,
-      { receiverName, phone, address },
+      { receiverName, phone, address, foodIds },
       { headers: this.getHeaders() }
     );
   }

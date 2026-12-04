@@ -82,7 +82,15 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-Directory.CreateDirectory(builder.Environment.WebRootPath);
+var webRoot = builder.Environment.WebRootPath ??
+    Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRoot);
+if (string.IsNullOrEmpty(builder.Environment.WebRootPath))
+{
+    builder.Environment.WebRootPath = webRoot;
+    builder.Environment.WebRootFileProvider =
+        new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webRoot);
+}
 var app = builder.Build();
 
 // 8. Hiển thị Swagger trong môi trường Development

@@ -82,10 +82,17 @@ export class Checkout implements OnInit {
   }
 
   loadCart(): void {
+    const selectedIds = this.cartService.getSelectedFoodIds();
+    if (selectedIds.length === 0) {
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    const selectedSet = new Set(selectedIds);
     this.cartService.getCart().subscribe({
       next: result => {
-        this.cartItems = result.items;
-        this.total = result.total;
+        this.cartItems = result.items.filter(item => selectedSet.has(item.foodId));
+        this.total = this.cartItems.reduce((sum, item) => sum + item.subtotal, 0);
 
         this.cdr.markForCheck();
 
@@ -185,11 +192,13 @@ export class Checkout implements OnInit {
     this.checkoutService.createOrder(
       this.receiverName.trim(),
       this.phone.trim(),
-      this.address.trim()
+      this.address.trim(),
+      this.cartItems.map(item => item.foodId)
     ).subscribe({
       next: result => {
         this.submitting = false;
-        this.cartService.clearCartCount();
+        this.cartService.clearSelectedFoodIds();
+        this.cartService.refreshCartCount();
 
         this.successMessage =
           `Đặt hàng thành công! Mã đơn hàng: ${result.orderId}`;
