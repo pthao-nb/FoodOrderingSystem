@@ -30,6 +30,9 @@ export class OrderDetailComponent implements OnInit {
 
   loading = false;
   errorMessage = '';
+  cancelling = false;
+  cancelSuccess = '';
+  cancelError = '';
 
   ngOnInit(): void {
     const orderId = Number(this.route.snapshot.paramMap.get('id'));
@@ -72,5 +75,53 @@ export class OrderDetailComponent implements OnInit {
     });
 
     this.cdr.markForCheck();
+  }
+
+  // Khách hàng hủy đơn khi đơn ở trạng thái Đang xử lý
+  cancelOrder(): void {
+    if (!this.order || this.order.status !== 'Đang xử lý' || this.cancelling) {
+      return;
+    }
+
+    if (!confirm('Bạn chắc chắn muốn hủy đơn hàng này?')) {
+      return;
+    }
+
+    const orderId = this.order.orderId;
+    this.cancelling = true;
+    this.cancelSuccess = '';
+    this.cancelError = '';
+    this.cdr.markForCheck();
+
+    this.orderService.cancelOrder(orderId).subscribe({
+      next: result => {
+        if (this.order) {
+          this.order = {
+            ...this.order,
+            status: result.status || 'Đã hủy'
+          };
+        }
+        this.cancelSuccess = result.message || 'Đã hủy đơn hàng thành công.';
+        this.cancelling = false;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.cancelling = false;
+
+        if (error.status === 401) {
+          this.cancelError =
+            'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+        } else {
+          this.cancelError =
+            error.error?.message ||
+            'Không thể hủy đơn hàng. Vui lòng thử lại.';
+          if (error.status === 400) {
+            this.loadOrderDetail(orderId);
+          }
+        }
+
+        this.cdr.markForCheck();
+      }
+    });
   }
 }

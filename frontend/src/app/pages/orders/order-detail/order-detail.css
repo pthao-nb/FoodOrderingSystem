@@ -18,7 +18,9 @@
 }
 
 .loading-message,
-.error-message {
+.error-message,
+.success-message {
+  margin-bottom: 16px;
   padding: 18px;
   border-radius: 8px;
   text-align: center;
@@ -32,6 +34,11 @@
 .error-message {
   background: #ffe8e8;
   color: #c0392b;
+}
+
+.success-message {
+  background: #e2f5e9;
+  color: #27834a;
 }
 
 .detail-card {
@@ -69,6 +76,35 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cancel-order-btn {
+  padding: 7px 15px;
+  border: none;
+  border-radius: 20px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.cancel-order-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.cancel-order-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .status-processing {

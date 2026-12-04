@@ -116,4 +116,30 @@ public class OrderController(IOrderService orderService) : ControllerBase
             message = "Cập nhật trạng thái đơn hàng thành công."
         });
     }
+
+    // Khách hàng hủy đơn khi đang ở trạng thái Đang xử lý
+    [HttpPut("{id:int}/cancel")]
+    public async Task<IActionResult> CancelOrder(int id)
+    {
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var result = await orderService.CancelOrderAsync(userId, id);
+        return result switch
+        {
+            CancelOrderResult.NotFound => NotFound(new
+            {
+                message = "Không tìm thấy đơn hàng hoặc bạn không có quyền hủy đơn hàng này."
+            }),
+            CancelOrderResult.NotCancellable => BadRequest(new
+            {
+                message = "Chỉ có thể hủy đơn hàng khi đang ở trạng thái Đang xử lý."
+            }),
+            _ => Ok(new
+            {
+                message = "Đã hủy đơn hàng thành công.",
+                status = "Đã hủy"
+            })
+        };
+    }
 }

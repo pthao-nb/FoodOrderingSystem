@@ -211,4 +211,25 @@ public class OrderService(FoodOrderingDbContext context) : IOrderService
 
         return true;
     }
+
+    public async Task<CancelOrderResult> CancelOrderAsync(int userId, int orderId)
+    {
+        await using var transaction =
+            await context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        var order = await context.Orders
+            .FirstOrDefaultAsync(o => o.MaDH == orderId && o.UID == userId);
+
+        if (order == null)
+            return CancelOrderResult.NotFound;
+
+        if (order.TinhtrangDH != "Đang xử lý")
+            return CancelOrderResult.NotCancellable;
+
+        order.TinhtrangDH = "Đã hủy";
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return CancelOrderResult.Cancelled;
+    }
 }

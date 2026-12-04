@@ -83,4 +83,15 @@ export class OrderService {
       { headers: this.getHeaders() }
     );
   }
+
+  // Khách hàng hủy đơn khi đang xử lý
+  cancelOrder(
+    orderId: number
+  ): Observable<{ message: string; status: string }> {
+    return this.http.put<{ message: string; status: string }>(
+      `${this.apiUrl}/${orderId}/cancel`,
+      {},
+      { headers: this.getHeaders() }
+    );
+  }
 }

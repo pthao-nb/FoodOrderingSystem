@@ -18,6 +18,14 @@
       {{ errorMessage }}
     </div>
 
+    <!-- Thông báo kết quả hủy đơn -->
+    <div class="success-message" *ngIf="cancelSuccess" role="status">
+      {{ cancelSuccess }}
+    </div>
+    <div class="error-message" *ngIf="cancelError" role="alert">
+      {{ cancelError }}
+    </div>
+
     <!-- Nội dung đơn hàng -->
     <ng-container *ngIf="!loading && order">
 
@@ -32,16 +40,27 @@
             </p>
           </div>
 
-          <span
-            class="order-status"
-            [ngClass]="{
-              'status-processing': order.status === 'Đang xử lý',
-              'status-shipping': order.status === 'Đang giao',
-              'status-delivered': order.status === 'Đã giao',
-              'status-cancelled': order.status === 'Đã hủy'
-            }">
-            {{ order.status }}
-          </span>
+          <div class="header-actions">
+            <span
+              class="order-status"
+              [ngClass]="{
+                'status-processing': order.status === 'Đang xử lý',
+                'status-shipping': order.status === 'Đang giao',
+                'status-delivered': order.status === 'Đã giao',
+                'status-cancelled': order.status === 'Đã hủy'
+              }">
+              {{ order.status }}
+            </span>
+
+            <button
+              *ngIf="order.status === 'Đang xử lý'"
+              type="button"
+              class="cancel-order-btn"
+              [disabled]="cancelling"
+              (click)="cancelOrder()">
+              {{ cancelling ? 'Đang hủy...' : 'Hủy đơn' }}
+            </button>
+          </div>
         </div>
 
         <!-- Thông tin giao hàng -->
