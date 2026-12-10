@@ -179,9 +179,12 @@
           <label>
             Giá gốc (VNĐ)
             <input name="originalPrice" type="number" min="0" step="1" [(ngModel)]="foodForm.originalPrice">
+            @if (foodForm.originalPrice !== null && foodForm.originalPrice > 0 && foodForm.price > foodForm.originalPrice) {
+              <small class="field-error">Giá gốc phải lớn hơn hoặc bằng giá bán.</small>
+            }
           </label>
           <label class="wide">
-            Mô tả
+            Mô tả ({{ foodForm.description.length }}/500)
             <textarea name="description" rows="3" maxlength="500" [(ngModel)]="foodForm.description"></textarea>
           </label>
           <label>
@@ -308,8 +311,18 @@
           <div class="form-grid">
             <label>Họ tên<input name="fullName" [(ngModel)]="userForm.fullName" required maxlength="100"></label>
             <label>Tài khoản<input [value]="editingUserAccount" disabled></label>
-            <label>Email<input name="email" type="email" [(ngModel)]="userForm.email" maxlength="100"></label>
-            <label>Số điện thoại<input name="phone" type="tel" [(ngModel)]="userForm.phone" maxlength="15"></label>
+            <label>Email
+              <input name="email" type="email" [(ngModel)]="userForm.email" maxlength="100">
+              @if (userEmailError) {
+                <small class="field-error">{{ userEmailError }}</small>
+              }
+            </label>
+            <label>Số điện thoại
+              <input name="phone" type="tel" [(ngModel)]="userForm.phone" maxlength="15">
+              @if (userPhoneError) {
+                <small class="field-error">{{ userPhoneError }}</small>
+              }
+            </label>
             <label>Vai trò
               <select name="role" [(ngModel)]="userForm.role">
                 <option value="khach">Khách</option>
@@ -319,6 +332,9 @@
             </label>
             <label>Mật khẩu mới (để trống nếu không đổi)
               <input name="newPassword" type="password" [(ngModel)]="userForm.newPassword" minlength="6" maxlength="72" autocomplete="new-password">
+              @if (userNewPasswordError) {
+                <small class="field-error">{{ userNewPasswordError }}</small>
+              }
             </label>
           </div>
           <div class="form-actions">

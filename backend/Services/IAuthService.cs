@@ -4,7 +4,9 @@ namespace backend.Services
 {
     public interface IAuthService
     {
-        Task<(bool Success, string Message)> RegisterAsync(RegisterDto dto);
+        Task<(bool Success, string Message)> RequestRegisterOtpAsync(RegisterDto dto);
+
+        Task<(bool Success, string Message)> VerifyRegisterOtpAsync(VerifyRegisterOtpDto dto);
 
         Task<AuthResponseDto?> LoginAsync(LoginDto dto);
 

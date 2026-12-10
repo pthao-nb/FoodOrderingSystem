@@ -17,7 +17,7 @@ export interface RegisterData {
   hoten: string;
   taikhoan: string;
   matkhau: string;
-  email?: string;
+  email: string;
   dienthoaiKH?: string;
   diachiKH?: string;
   ngaysinh?: string;
@@ -55,9 +55,14 @@ export class AuthService {
     localStorage.removeItem('user');
   }
 
-  // Đăng ký tài khoản
-  register(data: RegisterData): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, data);
+  // Bước 1 đăng ký: gửi mã OTP xác thực về email
+  requestRegisterOtp(data: RegisterData): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register/request-otp`, data);
+  }
+
+  // Bước 2 đăng ký: xác thực OTP và hoàn tất tạo tài khoản
+  verifyRegisterOtp(email: string, otp: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register/verify-otp`, { email, otp });
   }
 
   // Đăng nhập và lưu JWT Token

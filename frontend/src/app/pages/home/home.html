@@ -1,44 +1,152 @@
-<!-- Banner chào mừng -->
-<main class="home-main">
+<div class="home-shell">
+  <!-- Banner chào mừng -->
   <section class="welcome-section">
     <div class="welcome-content">
       <h1>Chào mừng bạn đến với TFood</h1>
+      <p class="welcome-subtitle">
+        Thưởng thức tinh hoa ẩm thực nóng hổi mỗi ngày — từ cơm gà xối mỡ, phở bò tái đậm đà đến trà sữa trân châu mát lạnh, giao tận tay nhanh chóng.
+      </p>
+      <div class="welcome-actions">
+        <a routerLink="/menu" class="hero-btn primary">Khám phá thực đơn</a>
+        <a routerLink="/deals" class="hero-btn secondary">Xem khuyến mãi</a>
+      </div>
     </div>
 
     <div class="video-container">
-        <video autoplay [muted]="true" loop playsinline class="hero-video">
-            <source src="/assets/video/food.mp4" type="video/mp4" />
-        </video>
+      <video autoplay [muted]="true" loop playsinline class="hero-video">
+        <source src="/assets/video/food.mp4" type="video/mp4" />
+      </video>
     </div>
   </section>
-</main>
 
-<!-- Danh sách món ăn -->
-<section class="fooddishes">
-  <h2>Món ăn nổi bật</h2>
+  <!-- 3 thẻ danh mục nổi bật -->
+  <section class="category-highlights" aria-label="Danh mục nổi bật">
+    @for (card of categoryCards; track card.key) {
+      <button
+        type="button"
+        class="highlight-card"
+        [class.active]="activeFilter === card.key"
+        (click)="selectFilter(activeFilter === card.key ? 'all' : card.key, true)">
+        <img
+          [src]="card.image"
+          [alt]="card.title"
+          class="highlight-thumb"
+          (error)="onImageError($event)" />
+        <div class="highlight-text">
+          <strong>{{ card.title }}</strong>
+          <span>{{ card.subtitle }}</span>
+        </div>
+      </button>
+    }
+  </section>
 
-  @if (isLoading) {
-    <p class="status-message">Đang tải món ăn...</p>
-  } @else if (errorMessage) {
-    <p class="status-message error-message">{{ errorMessage }}</p>
-  } @else if (foods.length === 0) {
-    <p class="status-message">Chưa có sản phẩm nổi bật.</p>
-  } @else {
-    <div class="food-grid">
-      @for (food of foods; track food.foodId) {
-        <article class="food-item">
-          <a class="food-link" [routerLink]="['/food', food.foodId]">
-            <img
-              [src]="getImageUrl(food.imageUrl)"
-              [alt]="food.foodName"
-              (error)="onImageError($event)"
-            />
+  <!-- Danh sách món ăn -->
+  <section id="featured-foods" class="fooddishes">
+    <div class="section-header">
+      <div class="section-title-group">
+        <h2>Món ăn nổi bật</h2>
+        @if (!isLoading && !errorMessage) {
+          <p class="section-subtitle">
+            Hiển thị {{ pagedFoods.length }} / {{ filteredFoods.length }} món ăn
+          </p>
+        }
+      </div>
 
-            <h3>{{ food.foodName }}</h3>
-            <p>{{ formatPrice(food.price) }}</p>
-          </a>
-        </article>
-      }
+      <div class="filter-pills" role="tablist" aria-label="Lọc món ăn nổi bật">
+        @for (tab of filterTabs; track tab.key) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.active]="activeFilter === tab.key"
+            (click)="selectFilter(tab.key, false)">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
     </div>
-  }
-</section>
+
+    @if (isLoading) {
+      <p class="status-message">Đang tải món ăn...</p>
+    } @else if (errorMessage) {
+      <p class="status-message error-message">{{ errorMessage }}</p>
+    } @else if (filteredFoods.length === 0) {
+      <p class="status-message">Chưa có món ăn phù hợp trong mục này.</p>
+    } @else {
+      <div class="food-grid">
+        @for (food of pagedFoods; track food.foodId) {
+          <article class="food-card">
+            <a class="food-card-link" [routerLink]="['/food', food.foodId]">
+              <div class="food-image-wrap">
+                <img
+                  [src]="getImageUrl(food.imageUrl)"
+                  [alt]="food.foodName"
+                  (error)="onImageError($event)" />
+                @if (discountPercent(food); as percent) {
+                  <span class="food-badge discount">-{{ percent }}%</span>
+                }
+              </div>
+
+              <div class="food-body">
+                <h3>{{ food.foodName }}</h3>
+                <p class="food-desc">
+                  {{ food.description || 'Hương vị thơm ngon, chế biến nóng hổi mỗi ngày.' }}
+                </p>
+              </div>
+            </a>
+
+            <div class="food-footer">
+              <div class="price-box">
+                <span class="price-current">{{ formatPrice(food.price) }}</span>
+                @if (food.originalPrice && food.originalPrice > food.price) {
+                  <span class="price-old">{{ formatPrice(food.originalPrice) }}</span>
+                }
+              </div>
+
+              @if (!isAdmin) {
+                <button
+                  type="button"
+                  class="add-btn"
+                  (click)="openQuickAddModal(food, $event)">
+                  + Thêm
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Phân trang -->
+      @if (totalPages > 1) {
+        <nav class="pagination-bar" aria-label="Phân trang món ăn">
+          <button
+            type="button"
+            class="page-btn nav-btn"
+            [disabled]="currentPage <= 1"
+            (click)="goToPage(currentPage - 1)">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Trước
+          </button>
+
+          <div class="page-numbers">
+            @for (page of pageNumbers; track page) {
+              <button
+                type="button"
+                class="page-btn"
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+                {{ page }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="page-btn nav-btn"
+            [disabled]="currentPage >= totalPages"
+            (click)="goToPage(currentPage + 1)">
+            Sau <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</div>

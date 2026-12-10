@@ -1,13 +1,14 @@
 
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { CommonModule, registerLocaleData } from '@angular/common';
 import localeVi from '@angular/common/locales/vi';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { QuickOrderService } from '../../../core/services/quick-order.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { Subject, catchError, map, of, switchMap, tap, timer } from 'rxjs';
 import {
   Category,
   Food,
@@ -35,9 +36,18 @@ export class FoodCatalog {
 
   private cart = inject(CartService);
   private auth = inject(AuthService);
+  private quickOrder = inject(QuickOrderService);
+  private element = inject(ElementRef<HTMLElement>);
+  private suggestionTerms = new Subject<{ term: string; categoryId: string }>();
 
   adding = signal(new Set<number>());
   cartMessage = signal('');
+
+  suggestions = signal<Food[]>([]);
+  suggestionsOpen = signal(false);
+  suggestionsLoading = signal(false);
+  suggestionsFailed = signal(false);
+  activeSuggestion = signal(-1);
 
   categories = signal<Category[]>([]);
   categoryError = signal(false);
@@ -67,6 +77,23 @@ export class FoodCatalog {
           next: data => this.categories.set(data),
           error: () => this.categoryError.set(true)
         });
+
+      this.suggestionTerms.pipe(
+        switchMap(({ term, categoryId }) =>
+          term && this.api.getSuggestions
+            ? timer(250).pipe(
+                switchMap(() => this.api.getSuggestions(term, categoryId)),
+                map(items => ({ items, failed: false })),
+                catchError(() => of({ items: [] as Food[], failed: true }))
+              )
+            : of({ items: [] as Food[], failed: false })
+        ),
+        takeUntilDestroyed()
+      ).subscribe(res => {
+        this.suggestions.set(res.items);
+        this.suggestionsFailed.set(res.failed);
+        this.suggestionsLoading.set(false);
+      });
     }
 
     this.route.queryParamMap.pipe(
@@ -144,7 +171,88 @@ export class FoodCatalog {
     );
   }
 
+  onKeywordChanged(): void {
+    const term = this.keyword.trim().slice(0, 150);
+    this.suggestions.set([]);
+    this.activeSuggestion.set(-1);
+    this.suggestionsFailed.set(false);
+    this.suggestionsOpen.set(!!term);
+    this.suggestionsLoading.set(!!term);
+    this.suggestionTerms.next({ term, categoryId: this.categoryId });
+  }
+
+  onKeywordFocus(): void {
+    if (this.keyword.trim()) {
+      this.onKeywordChanged();
+    }
+  }
+
+  onKeywordKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.dismissSuggestions();
+      return;
+    }
+
+    if (!this.suggestionsOpen() || !this.suggestions().length) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const count = this.suggestions().length;
+      const next =
+        event.key === 'ArrowDown'
+          ? this.activeSuggestion() + 1
+          : this.activeSuggestion() < 0
+            ? count - 1
+            : this.activeSuggestion() - 1;
+      this.activeSuggestion.set((next + count) % count);
+    }
+  }
+
+  submitSearch(): void {
+    const picked = this.suggestionsOpen()
+      ? this.suggestions()[this.activeSuggestion()]
+      : undefined;
+    if (picked) {
+      this.keyword = picked.foodName;
+    }
+    this.dismissSuggestions();
+    this.apply(1);
+  }
+
+  pickSuggestion(food: Food): void {
+    this.keyword = food.foodName;
+    this.dismissSuggestions();
+    this.apply(1);
+  }
+
+  dismissSuggestions(): void {
+    this.suggestionsOpen.set(false);
+    this.activeSuggestion.set(-1);
+    this.suggestionTerms.next({ term: '', categoryId: '' });
+  }
+
+  onSearchFocusOut(event: FocusEvent): void {
+    const container = this.element.nativeElement.querySelector('.search-field');
+    if (container && !container.contains(event.relatedTarget as Node | null)) {
+      this.dismissSuggestions();
+    }
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: PointerEvent): void {
+    const container = this.element.nativeElement.querySelector('.search-field');
+    if (container && !container.contains(event.target as Node)) {
+      this.dismissSuggestions();
+    }
+  }
+
+  formatSuggestionPrice(value: number): string {
+    return new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+  }
+
   apply(page = 1): void {
+    this.dismissSuggestions();
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
@@ -162,6 +270,7 @@ export class FoodCatalog {
     this.categoryId = '';
     this.priceRange = 'all';
     this.sort = 'default';
+    this.dismissSuggestions();
     this.apply();
   }
 
@@ -179,6 +288,17 @@ export class FoodCatalog {
     return r ? Math.ceil(r.totalCount / r.pageSize) : 0;
   }
 
+  get isAdmin(): boolean {
+    return this.auth.getCurrentUser?.()?.role === 'admin';
+  }
+
+  discountPercent(food: Food): number | null {
+    if (!food.originalPrice || food.originalPrice <= food.price || food.originalPrice <= 0) {
+      return null;
+    }
+    return Math.round(((food.originalPrice - food.price) / food.originalPrice) * 100);
+  }
+
   get pages(): number[] {
     const start = Math.max(
       1,
@@ -192,39 +312,7 @@ export class FoodCatalog {
   }
 
   addToCart(food: Food): void {
-    if (!this.auth.isLoggedIn()) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    if (this.adding().has(food.foodId)) return;
-
-    this.cartMessage.set('');
-
-    this.adding.update(ids => new Set([...ids, food.foodId]));
-
-    this.cart.add(food.foodId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.finishAdding(food.foodId);
-          this.cartMessage.set(
-            `Đã thêm ${food.foodName} vào giỏ hàng.`
-          );
-        },
-        error: error => {
-          this.finishAdding(food.foodId);
-
-          if (error.status === 401) {
-            this.router.navigate(['/login']);
-            return;
-          }
-
-          this.cartMessage.set(
-            'Không thể thêm món. Vui lòng thử lại.'
-          );
-        }
-      });
+    this.quickOrder.open(food);
   }
 
   private finishAdding(id: number): void {

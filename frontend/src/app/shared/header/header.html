@@ -4,7 +4,7 @@
 
     <!-- Logo -->
     <div class="header-left">
-      <a routerLink="/" class="brand-link" (click)="goHome()">
+      <a routerLink="/" class="brand-link" (click)="goHome($event)">
         <img
           src="/assets/img/logo.jpg"
           alt="Logo TFood"
@@ -23,10 +23,11 @@
       <nav class="main-nav">
         <ul class="nav-list">
           <li>
-            <a routerLink="/" (click)="goHome()">Trang chủ</a>
+            <a routerLink="/" (click)="goHome($event)">Trang chủ</a>
           </li>
           <li><a routerLink="/menu">Thực đơn</a></li>
           <li><a routerLink="/deals">Khuyến mãi</a></li>
+          <li><a routerLink="/contact">Liên hệ</a></li>
         </ul>
       </nav>
 
@@ -129,9 +130,10 @@
 
       <app-food-search idPrefix="mobile-header" (searched)="closeMobileMenu()" />
       <nav class="mobile-nav">
-        <a routerLink="/" (click)="closeMobileMenu()">Trang chủ</a>
+        <a routerLink="/" (click)="goHome($event)">Trang chủ</a>
         <a routerLink="/menu" (click)="closeMobileMenu()">Thực đơn</a>
         <a routerLink="/deals" (click)="closeMobileMenu()">Khuyến mãi</a>
+        <a routerLink="/contact" (click)="closeMobileMenu()">Liên hệ</a>
 
         @if (isLoggedIn) {
   <div class="account-info">

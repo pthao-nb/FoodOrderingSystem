@@ -25,6 +25,9 @@ import {
 })
 export class Profile implements OnInit {
   passwordPattern = /^(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s]).{6,}$/;
+  emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  phonePattern = /^[0-9]{9,15}$/;
+  todayDate = new Date().toISOString().split('T')[0];
   profile: UserProfile | null = null;
 
   formData: UpdateUserProfile = {
@@ -111,10 +114,58 @@ export class Profile implements OnInit {
     this.loadProfile();
   }
 
+  get emailError(): string {
+    const val = this.formData.email?.trim() ?? '';
+    if (!val) return '';
+    return !this.emailPattern.test(val) ? 'Email không đúng định dạng!' : '';
+  }
+
+  get phoneError(): string {
+    const val = this.formData.dienthoaiKH?.trim() ?? '';
+    if (!val) return '';
+    return !this.phonePattern.test(val)
+      ? 'Số điện thoại chỉ gồm 9 đến 15 chữ số!'
+      : '';
+  }
+
+  get birthDateError(): string {
+    const val = this.formData.ngaysinh?.trim() ?? '';
+    if (!val) return '';
+    return val > this.todayDate ? 'Ngày sinh không được lớn hơn ngày hiện tại!' : '';
+  }
+
+  private extractErrorMessage(error: any, fallback: string): string {
+    if (error?.error?.message) return error.error.message;
+    const errors = error?.error?.errors;
+    if (errors && typeof errors === 'object') {
+      for (const value of Object.values(errors)) {
+        if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'string') {
+          return value[0];
+        }
+      }
+    }
+    return fallback;
+  }
+
   // Lưu hồ sơ
   saveProfile(): void {
     if (!this.formData.hoten.trim()) {
       this.errorMessage = 'Họ tên không được để trống!';
+      return;
+    }
+
+    if (this.emailError) {
+      this.errorMessage = this.emailError;
+      return;
+    }
+
+    if (this.phoneError) {
+      this.errorMessage = this.phoneError;
+      return;
+    }
+
+    if (this.birthDateError) {
+      this.errorMessage = this.birthDateError;
       return;
     }
 
@@ -144,8 +195,10 @@ export class Profile implements OnInit {
       },
 
       error: (error) => {
-        this.errorMessage =
-          error.error?.message || 'Cập nhật hồ sơ thất bại!';
+        this.errorMessage = this.extractErrorMessage(
+          error,
+          'Cập nhật hồ sơ thất bại!'
+        );
 
         this.saving = false;
         this.cdr.detectChanges();

@@ -33,6 +33,11 @@ export const routes: Routes = [
     title: 'Khuyến mãi - TFood'
   },
   {
+    path: 'contact',
+    loadComponent: () => import('./pages/contact/contact').then(m => m.Contact),
+    title: 'Liên hệ - TFood'
+  },
+  {
     path: 'cart',
     title: 'Giỏ hàng - TFood',
     loadComponent: () =>

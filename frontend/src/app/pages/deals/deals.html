@@ -85,30 +85,21 @@
                   Mã món: #{{ p.foodId }}
                 </div>
 
-                <button
-                  type="button"
-                  class="btn-order"
-                  [disabled]="adding().has(p.foodId)"
-                  (click)="addToCart($event, p)"
-                >
-                  {{ adding().has(p.foodId) ? 'Đang thêm...' : 'Thêm giỏ' }}
-                  <span class="icon" aria-hidden="true">🛒</span>
-                </button>
+                @if (!isAdmin) {
+                  <button
+                    type="button"
+                    class="btn-order"
+                    [disabled]="adding().has(p.foodId)"
+                    (click)="addToCart($event, p)"
+                  >
+                    {{ adding().has(p.foodId) ? 'Đang thêm...' : '+ Thêm' }}
+                  </button>
+                }
               </div>
             </div>
           </article>
         }
       </div>
     }
-  </div>
-
-  <div
-    class="toast-added"
-    [class.show]="!!toastMessage()"
-    [class.error]="toastError()"
-    role="status"
-    aria-live="polite"
-  >
-    {{ toastMessage() }}
   </div>
 </main>

@@ -6,7 +6,7 @@
   background: linear-gradient(135deg, #1e1e1e, #111);
   color: #ccc;
   padding: 50px 20px 20px;
-  margin-top: 40px;
+  margin-top: 0;
   font-family: "Segoe UI", Arial, sans-serif;
 }
 
@@ -18,10 +18,22 @@
   margin: auto;
 }
 
-.footer-col h2 {
+.footer-brand-link {
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.footer-brand-link h2 {
   color: #fff;
   font-size: 22px;
-  margin-bottom: 12px;
+  margin: 0 0 12px;
+  transition: color 0.25s;
+}
+
+.footer-brand-link:hover h2 {
+  color: #ffb84d;
 }
 
 .footer-col h2 i {

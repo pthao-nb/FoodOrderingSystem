@@ -1,5 +1,12 @@
 
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .profile-page {
+  flex: 1;
   min-height: 70vh;
   padding: 40px 20px 60px;
   background: #f7f7f7;

@@ -1,6 +1,7 @@
 import { FoodSearch } from '../components/food-search/food-search';
 import { Component, inject } from '@angular/core';
 import { CartService } from '../../core/services/cart.service';
+import { PageNavigationService } from '../../core/services/page-navigation.service';
 import {
   Router,
   RouterLink,
@@ -18,6 +19,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class Header {
   cartService = inject(CartService);
+  private pageNav = inject(PageNavigationService);
   mobileMenuOpen = false;
   accountMenuOpen = false;
 
@@ -54,13 +56,10 @@ export class Header {
     }
   }
 
-  goHome(): void {
-    this.router.navigate(['/']).then(() => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
-    });
+  goHome(event?: Event): void {
+    event?.preventDefault();
+    this.closeMobileMenu();
+    this.pageNav.goHome(this.router);
   }
 
   toggleMobileMenu(): void {

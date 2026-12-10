@@ -53,6 +53,7 @@
             <p>{{ item.description || 'Mô tả sản phẩm chưa có.' }}</p>
           </div>
 
+        @if (!isAdmin) {
         <div class="quantity-section">
             <span>Số lượng:</span>
 
@@ -60,7 +61,7 @@
                 <button
                 type="button"
                 (click)="decreaseQuantity()"
-                [disabled]="quantity() <= 0"
+                [disabled]="quantity() <= 1"
                 aria-label="Giảm số lượng"
                 ><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
 
@@ -85,9 +86,18 @@
               <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
               {{ adding() ? 'Đang thêm...' : 'Thêm vào giỏ hàng' }}
             </button>
-          </div>
 
-          <p class="cart-message" role="status">{{ cartMessage() }}</p>
+            <button
+              type="button"
+              class="buy-now-btn"
+              [disabled]="adding()"
+              (click)="buyNow()"
+            >
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+              Thanh toán ngay
+            </button>
+          </div>
+        }
 
           <div class="features">
             <div class="feature">

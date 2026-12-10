@@ -1,92 +1,210 @@
 <main class="menu-page">
-  <header class="page-title">
-    <h1>Thực đơn</h1>
-    <p>Khám phá các món ăn đặc sắc của chúng tôi</p>
-  </header>
-  <section class="filter-container" aria-label="Lọc món ăn">
-    <label>Danh mục:
-      <select [(ngModel)]="categoryId" (ngModelChange)="apply()">
-        <option value="">Tất cả</option>
-        @for (category of categories(); track category.categoryId) {
-          <option [value]="category.categoryId">{{ category.categoryName }}</option>
-        }
-      </select>
-    </label>
-    <label>Giá:
-      <select [(ngModel)]="priceRange" (ngModelChange)="apply()">
-        <option value="all">Tất cả</option>
-        <option value="under-30000">Dưới 30.000đ</option>
-        <option value="30000-50000">Từ 30.000đ đến dưới 50.000đ</option>
-        <option value="50000-100000">Từ 50.000đ đến 100.000đ</option>
-        <option value="over-100000">Trên 100.000đ</option>
-      </select>
-    </label>
-    <form class="menu-search" (ngSubmit)="apply()">
-      <label class="sr-only" for="menu-keyword">Tìm món ăn</label>
-      <div><input id="menu-keyword" name="keyword" type="search" maxlength="150" [(ngModel)]="keyword" placeholder="Tìm kiếm món ăn..." />
-      <button type="submit">Tìm</button>
-      <button type="button" class="reset-filters" (click)="reset()">Xóa bộ lọc</button></div>
-    </form>
-  </section>
-  @if (categoryError()) { <p role="status">Không tải được danh mục. Bạn vẫn có thể tìm kiếm món ăn.</p> }
-  <div class="results-info">
-    <p class="sr-only" aria-live="polite">{{ result()?.totalCount || 0 }} món ăn{{ isSearch && keyword ? ' cho “' + keyword + '”' : '' }}</p>
-    <label>Sắp xếp:
-      <select [(ngModel)]="sort" (ngModelChange)="apply()">
-        <option value="default">Mặc định</option><option value="name-asc">Tên A–Z</option>
-        <option value="name-desc">Tên Z–A</option><option value="price-asc">Giá thấp đến cao</option>
-        <option value="price-desc">Giá cao đến thấp</option>
-      </select>
-    </label>
-  </div>
-  <p class="cart-message" role="status">{{ cartMessage() }}</p>
-  @if (loading()) {
-    <div class="status" role="status">Đang tải món ăn...</div>
-  } @else if (error()) {
-    <div class="status" role="alert"><p>{{ error() }}</p><button type="button" (click)="retry()">Thử lại</button></div>
-  } @else if (isSearch && !keyword) {
-    <div class="status">Nhập từ khóa để tìm món ăn bạn yêu thích.</div>
-  } @else if (!result()?.items?.length) {
-    <div class="status"><p>Không tìm thấy món ăn phù hợp.</p><button type="button" (click)="reset()">Xóa bộ lọc</button></div>
-  } @else {
-    <section class="food-grid" aria-label="Danh sách món ăn">
-      @for (food of result()!.items; track food.foodId) {
-        <article class="food-item">
-          <a [routerLink]="['/food', food.foodId]" class="food-detail-link">
-            <img
-              [src]="imageUrl(food.imageUrl)"
-              [alt]="food.foodName"
-              loading="lazy"
-              (error)="imageError($event)"
-            />
-          </a>
-          <div class="food-info">
-            <h2>
-              <a [routerLink]="['/food', food.foodId]" class="food-detail-link">
-                {{ food.foodName }}
-              </a>
-            </h2>
-            <div class="food-footer">
-              <strong>{{ food.price | number:'1.0-0':'vi' }} đ</strong>
-              <button type="button" [disabled]="adding().has(food.foodId)" (click)="addToCart(food)">
-                {{ adding().has(food.foodId) ? 'Đang thêm...' : 'Thêm' }}
-              </button>
-            </div>
-          </div>
-        </article>
-      }
-    </section>
-    @if (totalPages > 1) {
-      <nav class="pagination" aria-label="Phân trang thực đơn">
-        <button [disabled]="result()!.page === 1" (click)="apply(result()!.page - 1)">Trước</button>
-        @if (pages[0] > 1) { <button (click)="apply(1)">1</button><span>…</span> }
-        @for (page of pages; track page) {
-          <button [class.active]="page === result()!.page" [attr.aria-current]="page === result()!.page ? 'page' : null" (click)="apply(page)">{{ page }}</button>
-        }
-        @if (pages[pages.length - 1] < totalPages) { <span>…</span><button (click)="apply(totalPages)">{{ totalPages }}</button> }
-        <button [disabled]="result()!.page === totalPages" (click)="apply(result()!.page + 1)">Sau</button>
-      </nav>
-    }
-  }
-</main>
+  <div class="menu-shell">
+    <header class="menu-top-bar">
+      <div class="page-title">
+        <h1>Thực đơn</h1>
+        <p>Khám phá các món ăn đặc sắc của chúng tôi</p>
+      </div>
+    </header>
 
+    <section class="filter-container" aria-label="Lọc món ăn">
+      <form class="menu-filter-form" (ngSubmit)="submitSearch()" autocomplete="off">
+        <div class="filter-field">
+          <label for="menu-category">Danh mục</label>
+          <select id="menu-category" name="categoryId" [(ngModel)]="categoryId" (ngModelChange)="apply()">
+            <option value="">Tất cả</option>
+            @for (category of categories(); track category.categoryId) {
+              <option [value]="'' + category.categoryId">{{ category.categoryName }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="menu-price">Mức giá</label>
+          <select id="menu-price" name="priceRange" [(ngModel)]="priceRange" (ngModelChange)="apply()">
+            <option value="all">Tất cả</option>
+            <option value="under-30000">Dưới 30.000đ</option>
+            <option value="30000-50000">Từ 30.000đ đến dưới 50.000đ</option>
+            <option value="50000-100000">Từ 50.000đ đến 100.000đ</option>
+            <option value="over-100000">Trên 100.000đ</option>
+          </select>
+        </div>
+
+        <div class="filter-field search-field" (focusout)="onSearchFocusOut($event)">
+          <label for="menu-keyword">Tìm kiếm</label>
+          <div class="search-input-wrap">
+            <input
+              id="menu-keyword"
+              name="keyword"
+              type="search"
+              maxlength="150"
+              [(ngModel)]="keyword"
+              (ngModelChange)="onKeywordChanged()"
+              (focus)="onKeywordFocus()"
+              (keydown)="onKeywordKeydown($event)"
+              placeholder="Tìm kiếm món ăn..."
+              role="combobox"
+              aria-autocomplete="list"
+              [attr.aria-expanded]="suggestionsOpen()"
+              aria-controls="menu-search-suggestions" />
+
+            @if (suggestionsOpen()) {
+              <div class="menu-suggestion-panel">
+                @if (suggestionsLoading()) {
+                  <p role="status">Đang tìm món...</p>
+                } @else if (suggestionsFailed()) {
+                  <p role="status">Chưa tải được gợi ý. Nhấn Tìm để tiếp tục.</p>
+                } @else if (!suggestions().length) {
+                  <p role="status">Không tìm thấy món phù hợp trong danh mục này.</p>
+                } @else {
+                  <ul id="menu-search-suggestions" role="listbox" aria-label="Món ăn gợi ý">
+                    @for (food of suggestions(); track food.foodId; let i = $index) {
+                      <li role="option" [attr.aria-selected]="activeSuggestion() === i">
+                        <button
+                          type="button"
+                          [class.active]="activeSuggestion() === i"
+                          (click)="pickSuggestion(food)">
+                          <span>{{ food.foodName }}</span>
+                          <small>{{ formatSuggestionPrice(food.price) }}</small>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label for="menu-sort">Sắp xếp</label>
+          <select id="menu-sort" name="sort" [(ngModel)]="sort" (ngModelChange)="apply()">
+            <option value="default">Mặc định</option>
+            <option value="name-asc">Tên A–Z</option>
+            <option value="name-desc">Tên Z–A</option>
+            <option value="price-asc">Giá thấp đến cao</option>
+            <option value="price-desc">Giá cao đến thấp</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-search">Tìm</button>
+          <button type="button" class="reset-filters" (click)="reset()">Xóa lọc</button>
+        </div>
+      </form>
+    </section>
+
+    @if (categoryError()) {
+      <p class="category-warning" role="status">Không tải được danh mục. Bạn vẫn có thể tìm kiếm món ăn.</p>
+    }
+
+    <div class="results-info">
+      <p class="results-count" aria-live="polite">
+        @if (!loading() && !error() && result()) {
+          Hiển thị {{ result()!.items.length }} trên {{ result()!.totalCount }} món
+        }
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="status" role="status">Đang tải món ăn...</div>
+    } @else if (error()) {
+      <div class="status" role="alert">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn-retry" (click)="retry()">Thử lại</button>
+      </div>
+    } @else if (isSearch && !keyword) {
+      <div class="status">Nhập từ khóa để tìm món ăn bạn yêu thích.</div>
+    } @else if (!result()?.items?.length) {
+      <div class="status">
+        <p>Không tìm thấy món ăn phù hợp.</p>
+        <button type="button" class="btn-retry" (click)="reset()">Xóa bộ lọc</button>
+      </div>
+    } @else {
+      <section class="food-grid" aria-label="Danh sách món ăn">
+        @for (food of result()!.items; track food.foodId) {
+          <article class="food-item">
+            <a [routerLink]="['/food', food.foodId]" class="food-image-link">
+              <img
+                [src]="imageUrl(food.imageUrl)"
+                [alt]="food.foodName"
+                loading="lazy"
+                (error)="imageError($event)"
+              />
+              @if (discountPercent(food); as percent) {
+                <span class="food-badge">-{{ percent }}%</span>
+              }
+            </a>
+
+            <div class="food-info">
+              <h2>
+                <a [routerLink]="['/food', food.foodId]" class="food-detail-link">
+                  {{ food.foodName }}
+                </a>
+              </h2>
+
+              <div class="food-footer">
+                <div class="price-box">
+                  <strong>{{ food.price | number:'1.0-0':'vi' }} đ</strong>
+                  @if (food.originalPrice && food.originalPrice > food.price) {
+                    <span class="price-old">{{ food.originalPrice | number:'1.0-0':'vi' }} đ</span>
+                  }
+                </div>
+
+                @if (!isAdmin) {
+                  <button
+                    type="button"
+                    class="add-btn"
+                    [disabled]="adding().has(food.foodId)"
+                    (click)="addToCart(food)">
+                    {{ adding().has(food.foodId) ? 'Đang thêm...' : 'Thêm' }}
+                  </button>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+
+      @if (totalPages > 1) {
+        <nav class="pagination" aria-label="Phân trang thực đơn">
+          <button
+            type="button"
+            class="page-nav"
+            [disabled]="result()!.page === 1"
+            (click)="apply(result()!.page - 1)">
+            Trước
+          </button>
+
+          @if (pages[0] > 1) {
+            <button type="button" (click)="apply(1)">1</button>
+            <span class="page-ellipsis">…</span>
+          }
+
+          @for (page of pages; track page) {
+            <button
+              type="button"
+              [class.active]="page === result()!.page"
+              [attr.aria-current]="page === result()!.page ? 'page' : null"
+              (click)="apply(page)">
+              {{ page }}
+            </button>
+          }
+
+          @if (pages[pages.length - 1] < totalPages) {
+            <span class="page-ellipsis">…</span>
+            <button type="button" (click)="apply(totalPages)">{{ totalPages }}</button>
+          }
+
+          <button
+            type="button"
+            class="page-nav"
+            [disabled]="result()!.page === totalPages"
+            (click)="apply(result()!.page + 1)">
+            Sau
+          </button>
+        </nav>
+      }
+    }
+  </div>
+</main>

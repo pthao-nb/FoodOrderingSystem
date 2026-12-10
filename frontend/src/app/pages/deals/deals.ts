@@ -4,8 +4,8 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { CartService } from '../../core/services/cart.service';
 import { Food, FoodService } from '../../core/services/food.service';
+import { QuickOrderService } from '../../core/services/quick-order.service';
 
 registerLocaleData(localeVi);
 
@@ -23,8 +23,8 @@ export interface PromoFood extends Food {
 })
 export class Deals implements OnInit {
   private readonly foodService = inject(FoodService);
-  private readonly cart = inject(CartService);
   private readonly auth = inject(AuthService);
+  private readonly quickOrder = inject(QuickOrderService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -32,17 +32,9 @@ export class Deals implements OnInit {
   loading = signal(true);
   error = signal('');
   adding = signal(new Set<number>());
-  toastMessage = signal('');
-  toastError = signal(false);
 
-  private toastTimer: ReturnType<typeof setTimeout> | null = null;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.toastTimer) {
-        clearTimeout(this.toastTimer);
-      }
-    });
+  get isAdmin(): boolean {
+    return this.auth.getCurrentUser?.()?.role === 'admin';
   }
 
   ngOnInit(): void {
@@ -88,34 +80,7 @@ export class Deals implements OnInit {
   addToCart(event: Event, food: PromoFood): void {
     event.stopPropagation();
     event.preventDefault();
-
-    if (!this.auth.isLoggedIn()) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
-    if (this.adding().has(food.foodId)) return;
-
-    this.adding.update(ids => new Set([...ids, food.foodId]));
-
-    this.cart.add(food.foodId, 1)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.finishAdding(food.foodId);
-          this.showToast('Đã thêm vào giỏ hàng 🛒', false);
-        },
-        error: err => {
-          this.finishAdding(food.foodId);
-
-          if (err.status === 401) {
-            this.router.navigate(['/login']);
-            return;
-          }
-
-          this.showToast('Không thể thêm món. Vui lòng thử lại.', true);
-        }
-      });
+    this.quickOrder.open(food);
   }
 
   imageUrl(value: string | null | undefined): string {
@@ -149,17 +114,5 @@ export class Deals implements OnInit {
       next.delete(id);
       return next;
     });
-  }
-
-  private showToast(message: string, isError: boolean): void {
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-    }
-
-    this.toastError.set(isError);
-    this.toastMessage.set(message);
-    this.toastTimer = setTimeout(() => {
-      this.toastMessage.set('');
-    }, 2500);
   }
 }

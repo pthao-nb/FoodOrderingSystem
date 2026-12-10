@@ -26,7 +26,8 @@ public class OrderService(FoodOrderingDbContext context) : IOrderService
 
         if (receiverName.Length > 100 ||
             phone.Length > 15 ||
-            address.Length > 255)
+            address.Length > 255 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(phone, @"^[0-9]{9,15}$"))
         {
             return null;
         }
@@ -41,6 +42,54 @@ public class OrderService(FoodOrderingDbContext context) : IOrderService
 
         if (user == null)
             return null;
+
+        // Trường hợp "Thanh toán ngay" trực tiếp 1 món từ Trang chủ (không gộp với giỏ hàng)
+        if (request.BuyNowItem != null)
+        {
+            if (request.BuyNowItem.FoodId <= 0 ||
+                request.BuyNowItem.Quantity < 1 ||
+                request.BuyNowItem.Quantity > 99)
+            {
+                return null;
+            }
+
+            var food = await context.Foods
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.MaMon == request.BuyNowItem.FoodId);
+
+            if (food == null)
+                return null;
+
+            var buyNowTotal = food.GiaBan * request.BuyNowItem.Quantity;
+            var buyNowOrder = new Order
+            {
+                UID = userId,
+                TenNguoiNhan = receiverName,
+                SDTNguoiNhan = phone,
+                DiaChiGiaoHang = address
+            };
+
+            context.Orders.Add(buyNowOrder);
+            await context.SaveChangesAsync();
+
+            context.OrderDetails.Add(new OrderDetail
+            {
+                MaDH = buyNowOrder.MaDH,
+                MaMon = food.MaMon,
+                SoLuong = request.BuyNowItem.Quantity,
+                DonGia = food.GiaBan
+            });
+
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return new OrderResultDto
+            {
+                OrderId = buyNowOrder.MaDH,
+                Total = buyNowTotal,
+                Status = buyNowOrder.TinhtrangDH
+            };
+        }
 
         // Lấy giỏ hàng và thông tin món ăn (lọc theo danh sách món đã chọn nếu có)
         var cartQuery = context.CartItems

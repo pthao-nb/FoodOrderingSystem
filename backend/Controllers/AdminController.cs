@@ -91,10 +91,12 @@ public class AdminController(IAdminService adminService) : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(request.FullName) ||
             request.FullName.Trim().Length > 100 ||
-            request.Email?.Length > 100 ||
-            request.Phone?.Length > 15 ||
+            request.Email?.Trim().Length > 100 ||
+            request.Phone?.Trim().Length > 15 ||
+            (!string.IsNullOrWhiteSpace(request.Phone) &&
+             !System.Text.RegularExpressions.Regex.IsMatch(request.Phone.Trim(), @"^[0-9]{9,15}$")) ||
             (!string.IsNullOrWhiteSpace(request.Email) &&
-             !new EmailAddressAttribute().IsValid(request.Email)))
+             !new EmailAddressAttribute().IsValid(request.Email.Trim())))
             return BadRequest(new { message = "Thông tin người dùng không hợp lệ." });
 
         var result = await adminService.UpdateUserAsync(id, request);

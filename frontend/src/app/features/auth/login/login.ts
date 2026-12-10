@@ -50,7 +50,10 @@ export class Login {
 
     this.isLoading = true;
 
-    this.authService.login(this.loginData).subscribe({
+    this.authService.login({
+      taikhoan: this.loginData.taikhoan.trim(),
+      matkhau: this.loginData.matkhau
+    }).subscribe({
       next: () => {
         this.isLoading = false;
         this.successMessage = 'Đăng nhập thành công!';

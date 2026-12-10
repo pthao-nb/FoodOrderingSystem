@@ -135,6 +135,13 @@
   resize: vertical;
 }
 
+.validation-error {
+  display: block;
+  margin-top: 5px;
+  color: #dc2626;
+  font-size: 12.5px;
+}
+
 /* Nhóm nút cập nhật và hủy */
 .edit-actions {
   display: flex;

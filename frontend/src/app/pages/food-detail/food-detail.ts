@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 import { Food, FoodComment, FoodService } from '../../core/services/food.service';
 
 @Component({
@@ -21,13 +22,13 @@ export class FoodDetail {
   private foodService = inject(FoodService);
   private cart = inject(CartService);
   private auth = inject(AuthService);
+  private toast = inject(ToastService);
 
   food = signal<Food | null>(null);
   loading = signal(true);
   error = signal('');
-  cartMessage = signal('');
   adding = signal(false);
-  quantity = signal(0);
+  quantity = signal(1);
 
   comments = signal<FoodComment[]>([]);
   commentsLoading = signal(false);
@@ -39,6 +40,10 @@ export class FoodDetail {
 
   get isLoggedIn(): boolean {
     return this.auth.isLoggedIn();
+  }
+
+  get isAdmin(): boolean {
+    return this.auth.getCurrentUser?.()?.role === 'admin';
   }
 
   constructor() {
@@ -55,7 +60,6 @@ export class FoodDetail {
 
         this.loading.set(true);
         this.error.set('');
-        this.cartMessage.set('');
         this.commentMessage.set('');
         this.commentError.set('');
         this.commentContent = '';
@@ -65,7 +69,7 @@ export class FoodDetail {
           .subscribe({
             next: data => {
               this.food.set(data);
-              this.quantity.set(0);
+              this.quantity.set(1);
               this.loading.set(false);
               this.loadComments(id);
             },
@@ -163,7 +167,7 @@ export class FoodDetail {
   }
 
   decreaseQuantity(): void {
-    if (this.quantity() > 0) {
+    if (this.quantity() > 1) {
       this.quantity.update(value => value - 1);
     }
   }
@@ -176,22 +180,22 @@ export class FoodDetail {
 
   addToCart(): void {
     const food = this.food();
-    if (!food || this.adding() || this.quantity() <= 0) return;
+    if (!food || this.adding()) return;
 
     if (!this.auth.isLoggedIn()) {
       this.router.navigate(['/login']);
       return;
     }
 
+    const qty = Math.max(1, this.quantity());
     this.adding.set(true);
-    this.cartMessage.set('');
 
-    this.cart.add(food.foodId, this.quantity())
+    this.cart.add(food.foodId, qty)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.cartMessage.set('Đã thêm món ăn vào giỏ hàng!');
           this.adding.set(false);
+          this.toast.showSuccess(`Đã thêm ${qty} × "${food.foodName}" vào giỏ hàng!`);
         },
         error: err => {
           this.adding.set(false);
@@ -201,8 +205,30 @@ export class FoodDetail {
             return;
           }
 
-          this.cartMessage.set('Không thể thêm món. Vui lòng thử lại.');
+          this.toast.showError('Không thể thêm món. Vui lòng thử lại.');
         }
       });
+  }
+
+  buyNow(): void {
+    const food = this.food();
+    if (!food || this.adding()) return;
+
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    const qty = Math.max(1, this.quantity());
+    this.cart.clearSelectedFoodIds?.();
+    this.cart.setBuyNowItem?.({
+      foodId: food.foodId,
+      foodName: food.foodName,
+      price: food.price,
+      imageUrl: this.imageUrl(food.imageUrl),
+      quantity: qty,
+      subtotal: food.price * qty
+    });
+    this.router.navigate(['/checkout']);
   }
 }

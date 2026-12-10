@@ -19,11 +19,12 @@ namespace backend.Controllers
             _foodService = foodService;
         }
 
-        // GET: api/Food/suggestions?keyword=ga
+        // GET: api/Food/suggestions?keyword=ga&categoryId=4
         [HttpGet("suggestions")]
         public async Task<ActionResult<List<FoodDto>>> GetSuggestions(
-            [FromQuery, StringLength(150)] string keyword = "")
-            => Ok(await _foodService.GetSuggestionsAsync(keyword));
+            [FromQuery, StringLength(150)] string keyword = "",
+            [FromQuery] int? categoryId = null)
+            => Ok(await _foodService.GetSuggestionsAsync(keyword, categoryId));
 
         // GET: api/Food/menu
         [HttpGet("menu")]

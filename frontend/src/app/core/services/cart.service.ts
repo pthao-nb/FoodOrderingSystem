@@ -1,7 +1,7 @@
 
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, forkJoin, of, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 
 // Thông tin từng món trong giỏ hàng
@@ -29,6 +29,7 @@ export class CartService {
 
   private apiUrl = 'http://localhost:7008/api/Cart';
   private readonly selectedFoodIdsKey = 'selectedCartFoodIds';
+  private readonly buyNowItemKey = 'buyNowCheckoutItem';
 
   // Tổng số lượng món trong giỏ hàng
   cartCount = signal(0);
@@ -68,6 +69,49 @@ export class CartService {
   clearCartCount(): void {
     this.cartCount.set(0);
     this.clearSelectedFoodIds();
+    this.clearBuyNowItem();
+  }
+
+  // Lấy món "Thanh toán ngay" (độc lập với giỏ hàng)
+  getBuyNowItem(): CartItem | null {
+    try {
+      const raw = sessionStorage.getItem(this.buyNowItemKey);
+      if (!raw) return null;
+      const item = JSON.parse(raw) as CartItem;
+      if (
+        !item ||
+        !Number.isInteger(item.foodId) ||
+        item.foodId <= 0 ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 99 ||
+        typeof item.price !== 'number'
+      ) {
+        return null;
+      }
+      return {
+        ...item,
+        subtotal: item.price * item.quantity
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // Lưu món "Thanh toán ngay"
+  setBuyNowItem(item: CartItem): void {
+    sessionStorage.setItem(
+      this.buyNowItemKey,
+      JSON.stringify({
+        ...item,
+        subtotal: item.price * item.quantity
+      })
+    );
+  }
+
+  // Xóa món "Thanh toán ngay"
+  clearBuyNowItem(): void {
+    sessionStorage.removeItem(this.buyNowItemKey);
   }
 
   // Lấy danh sách foodId đã tích chọn để thanh toán
@@ -135,6 +179,26 @@ export class CartService {
     return this.http.delete(
       `${this.apiUrl}/items/${foodId}`,
       { headers: this.getHeaders() }
+    ).pipe(
+      tap(() => this.refreshCartCount())
+    );
+  }
+
+  // 5. Xóa nhiều món khỏi giỏ hàng
+  removeMany(foodIds: number[]): Observable<any> {
+    const unique = Array.from(
+      new Set(foodIds.filter((id) => Number.isInteger(id) && id > 0))
+    );
+    if (unique.length === 0) {
+      return of([]);
+    }
+
+    return forkJoin(
+      unique.map((foodId) =>
+        this.http.delete(`${this.apiUrl}/items/${foodId}`, {
+          headers: this.getHeaders()
+        })
+      )
     ).pipe(
       tap(() => this.refreshCartCount())
     );

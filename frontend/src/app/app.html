@@ -1,9 +1,130 @@
+@if (pageNav.isNavigating()) {
+  <div class="top-load-bar" aria-hidden="true"></div>
+}
+
 @if (!isAdminRoute()) {
   <app-header></app-header>
 }
 
-<router-outlet></router-outlet>
+<div class="app-content">
+  <router-outlet></router-outlet>
+</div>
 
 @if (!isAdminRoute()) {
   <app-footer></app-footer>
+}
+
+@if (quickOrder.selectedFood(); as food) {
+  <div class="quick-modal-backdrop" (click)="quickOrder.close()">
+    <div
+      class="quick-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quickModalTitle"
+      (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="modal-close-btn"
+        [disabled]="!!quickOrder.action()"
+        (click)="quickOrder.close()"
+        aria-label="Đóng">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+
+      <div class="modal-food-header">
+        <img
+          [src]="quickOrder.imageUrl(food.imageUrl)"
+          [alt]="food.foodName"
+          class="modal-food-img"
+          (error)="quickOrder.imageError($event)" />
+        <div class="modal-food-info">
+          <h3 id="quickModalTitle">{{ food.foodName }}</h3>
+          <p class="modal-food-desc">
+            {{ food.description || 'Hương vị thơm ngon, chế biến nóng hổi mỗi ngày.' }}
+          </p>
+          <div class="modal-food-price">
+            <span>{{ quickOrder.formatPrice(food.price) }}</span>
+            @if (food.originalPrice && food.originalPrice > food.price) {
+              <small>{{ quickOrder.formatPrice(food.originalPrice) }}</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-quantity-row">
+        <span>Chọn số lượng:</span>
+        <div class="modal-qty-control">
+          <button
+            type="button"
+            class="qty-step-btn"
+            [disabled]="quickOrder.quantity() <= 1 || !!quickOrder.action()"
+            (click)="quickOrder.decreaseQuantity()"
+            aria-label="Giảm số lượng">
+            <i class="fa-solid fa-minus" aria-hidden="true"></i>
+          </button>
+          <span class="qty-step-value">{{ quickOrder.quantity() }}</span>
+          <button
+            type="button"
+            class="qty-step-btn"
+            [disabled]="quickOrder.quantity() >= 99 || !!quickOrder.action()"
+            (click)="quickOrder.increaseQuantity()"
+            aria-label="Tăng số lượng">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-subtotal-row">
+        <span>Tạm tính:</span>
+        <strong>{{ quickOrder.formatPrice(food.price * quickOrder.quantity()) }}</strong>
+      </div>
+
+      @if (quickOrder.error()) {
+        <p class="modal-error" role="alert">{{ quickOrder.error() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="modal-btn cart-action"
+          [disabled]="!!quickOrder.action()"
+          (click)="quickOrder.confirmAddToCart()">
+          <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+          {{ quickOrder.action() === 'cart' ? 'Đang thêm...' : 'Thêm vào giỏ hàng' }}
+        </button>
+
+        <button
+          type="button"
+          class="modal-btn buy-action"
+          [disabled]="!!quickOrder.action()"
+          (click)="quickOrder.confirmBuyNow()">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          {{ quickOrder.action() === 'buy' ? 'Đang chuyển...' : 'Thanh toán ngay' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast.message()) {
+  <div class="toast-popup" [class.error]="toast.type() === 'error'" role="status" aria-live="polite">
+    <i
+      class="fa-solid"
+      [class.fa-circle-check]="toast.type() === 'success'"
+      [class.fa-circle-exclamation]="toast.type() === 'error'"
+      aria-hidden="true"></i>
+    <div class="toast-body">
+      <span>{{ toast.message() }}</span>
+      @if (toast.showCartLink()) {
+        <a routerLink="/cart" class="toast-link" (click)="toast.dismiss()">Xem giỏ hàng</a>
+      }
+    </div>
+    <button
+      type="button"
+      class="toast-close"
+      (click)="toast.dismiss()"
+      aria-label="Đóng thông báo">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
 }

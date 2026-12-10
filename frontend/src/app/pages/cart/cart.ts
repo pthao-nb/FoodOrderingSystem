@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectorRef, inject} from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { CartService, CartItem } from '../../core/services/cart.service';
@@ -20,6 +20,12 @@ export class CartComponent implements OnInit {
   loading: boolean = false;
   errorMessage: string = '';
 
+  // Popup xác nhận xóa
+  deleteModalOpen = false;
+  deleteModalMode: 'single' | 'bulk' = 'single';
+  pendingDeleteItem: CartItem | null = null;
+  deleting = false;
+
   get selectedCount(): number {
     return this.cartItems.filter((item) => this.selectedFoodIds.has(item.foodId)).length;
   }
@@ -31,8 +37,18 @@ export class CartComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.selectedFoodIds = new Set(this.cartService.getSelectedFoodIds());
+    // Luôn reset danh sách tích chọn khi mới vào giỏ hàng (tránh dính dấu tích từ "Thanh toán ngay" hoặc phiên trước)
+    this.selectedFoodIds.clear();
+    this.cartService.clearSelectedFoodIds();
+    this.cartService.clearBuyNowItem();
     this.loadCart();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.deleteModalOpen && !this.deleting) {
+      this.closeDeleteModal();
+    }
   }
 
   // Lấy dữ liệu giỏ hàng
@@ -48,7 +64,6 @@ export class CartComponent implements OnInit {
         this.selectedFoodIds = new Set(
           Array.from(this.selectedFoodIds).filter((id) => availableIds.has(id))
         );
-        this.cartService.setSelectedFoodIds(Array.from(this.selectedFoodIds));
         this.loading = false;
 
         // Thông báo Angular cập nhật giao diện
@@ -86,7 +101,6 @@ export class CartComponent implements OnInit {
     } else {
       this.selectedFoodIds.delete(foodId);
     }
-    this.cartService.setSelectedFoodIds(Array.from(this.selectedFoodIds));
   }
 
   toggleAll(event: Event): void {
@@ -96,11 +110,11 @@ export class CartComponent implements OnInit {
     } else {
       this.selectedFoodIds.clear();
     }
-    this.cartService.setSelectedFoodIds(Array.from(this.selectedFoodIds));
   }
 
   proceedToCheckout(): void {
     if (this.selectedCount === 0) return;
+    this.cartService.clearBuyNowItem();
     this.cartService.setSelectedFoodIds(Array.from(this.selectedFoodIds));
     this.router.navigate(['/checkout']);
   }
@@ -108,14 +122,15 @@ export class CartComponent implements OnInit {
   // Tăng số lượng
   increaseQuantity(item: CartItem): void {
     if (item.quantity >= 99) return;
-
     this.updateQuantity(item, item.quantity + 1);
   }
 
-  // Giảm số lượng
+  // Giảm số lượng (nếu đang là 1 thì giảm về 0 -> xác nhận xóa món)
   decreaseQuantity(item: CartItem): void {
-    if (item.quantity <= 1) return;
-
+    if (item.quantity <= 1) {
+      this.removeItem(item);
+      return;
+    }
     this.updateQuantity(item, item.quantity - 1);
   }
 
@@ -130,20 +145,84 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // Xóa món khỏi giỏ hàng
+  // Mở popup xác nhận xóa 1 món
   removeItem(item: CartItem): void {
-    const confirmed = confirm(
-      `Bạn có chắc muốn xóa "${item.foodName}" khỏi giỏ hàng?`
-    );
+    this.deleteModalMode = 'single';
+    this.pendingDeleteItem = item;
+    this.deleteModalOpen = true;
+    this.cdr.markForCheck();
+  }
 
-    if (!confirmed) return;
+  // Mở popup xác nhận xóa các món đã tích (hoặc xóa tất cả)
+  openBulkDeleteModal(): void {
+    if (this.selectedCount === 0) return;
+    this.deleteModalMode = 'bulk';
+    this.pendingDeleteItem = null;
+    this.deleteModalOpen = true;
+    this.cdr.markForCheck();
+  }
 
-    this.cartService.remove(item.foodId).subscribe({
-      next: () => this.loadCart(),
-      error: () => {
-        this.errorMessage = 'Không thể xóa món ăn khỏi giỏ hàng.';
-        this.cdr.markForCheck();
+  closeDeleteModal(): void {
+    if (this.deleting) return;
+    this.deleteModalOpen = false;
+    this.pendingDeleteItem = null;
+    this.cdr.markForCheck();
+  }
+
+  confirmDelete(): void {
+    if (this.deleting) return;
+
+    if (this.deleteModalMode === 'single' && this.pendingDeleteItem) {
+      const target = this.pendingDeleteItem;
+      this.deleting = true;
+      this.cdr.markForCheck();
+
+      this.cartService.remove(target.foodId).subscribe({
+        next: () => {
+          this.selectedFoodIds.delete(target.foodId);
+          this.deleting = false;
+          this.deleteModalOpen = false;
+          this.pendingDeleteItem = null;
+          this.loadCart();
+        },
+        error: () => {
+          this.deleting = false;
+          this.deleteModalOpen = false;
+          this.pendingDeleteItem = null;
+          this.errorMessage = 'Không thể xóa món ăn khỏi giỏ hàng.';
+          this.cdr.markForCheck();
+        }
+      });
+      return;
+    }
+
+    if (this.deleteModalMode === 'bulk') {
+      const ids = this.cartItems
+        .filter((item) => this.selectedFoodIds.has(item.foodId))
+        .map((item) => item.foodId);
+
+      if (ids.length === 0) {
+        this.closeDeleteModal();
+        return;
       }
-    });
+
+      this.deleting = true;
+      this.cdr.markForCheck();
+
+      this.cartService.removeMany(ids).subscribe({
+        next: () => {
+          ids.forEach((id) => this.selectedFoodIds.delete(id));
+          this.deleting = false;
+          this.deleteModalOpen = false;
+          this.loadCart();
+        },
+        error: () => {
+          this.deleting = false;
+          this.deleteModalOpen = false;
+          this.errorMessage = 'Không thể xóa các món đã chọn khỏi giỏ hàng.';
+          this.cdr.markForCheck();
+        }
+      });
+    }
   }
 }

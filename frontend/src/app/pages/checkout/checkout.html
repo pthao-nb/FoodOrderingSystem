@@ -70,17 +70,19 @@
             [(ngModel)]="receiverName"
             maxlength="100"
             required>
+          <small class="validation-error" *ngIf="receiverNameError">{{ receiverNameError }}</small>
         </div>
 
         <div class="form-group">
           <label for="phone">Số điện thoại người nhận</label>
           <input
             id="phone"
-            type="text"
+            type="tel"
             name="phone"
             [(ngModel)]="phone"
             maxlength="15"
             required>
+          <small class="validation-error" *ngIf="phoneError">{{ phoneError }}</small>
         </div>
 
         <div class="form-group">
@@ -92,6 +94,7 @@
             maxlength="255"
             [(ngModel)]="address"
             required></textarea>
+          <small class="validation-error" *ngIf="addressError">{{ addressError }}</small>
         </div>
 
         <div class="muted">

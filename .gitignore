@@ -39,6 +39,7 @@ pnpm-debug.log*
 
 # ASP.NET Core local settings
 **/appsettings.Development.json
+**/appsettings.Local.json
 secrets.json
 
 # Uploads

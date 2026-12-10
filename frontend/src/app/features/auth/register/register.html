@@ -1,11 +1,17 @@
+<div class="register-container" [class.otp-mode]="step === 'otp'">
+  <div class="register-card" [class.otp-card]="step === 'otp'">
 
-<div class="register-container">
-  <div class="register-card">
+    <h2>{{ step === 'form' ? 'Đăng ký tài khoản' : 'Xác thực Email OTP' }}</h2>
+    <p class="subtitle">
+      {{
+        step === 'form'
+          ? 'Tạo tài khoản để đặt món ăn yêu thích'
+          : 'Nhập mã 6 chữ số đã được gửi tới email của bạn'
+      }}
+    </p>
 
-    <h2>Đăng ký tài khoản</h2>
-    <p class="subtitle">Tạo tài khoản để đặt món ăn yêu thích</p>
-
-    <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+    <!-- Bước 1: Điền thông tin đăng ký -->
+    <form *ngIf="step === 'form'" (ngSubmit)="onRegister()" #registerForm="ngForm">
 
       <div class="form-group">
         <label>Họ và tên *</label>
@@ -14,7 +20,12 @@
           name="hoten"
           [(ngModel)]="registerData.hoten"
           placeholder="Nhập họ và tên"
+          maxlength="100"
+          #hotenInput="ngModel"
           required>
+        <small class="field-error" *ngIf="hotenInput.touched && !registerData.hoten.trim()">
+          Họ tên không được để trống!
+        </small>
       </div>
 
       <div class="form-group">
@@ -23,41 +34,87 @@
           type="text"
           name="taikhoan"
           [(ngModel)]="registerData.taikhoan"
-          placeholder="Nhập tài khoản"
+          placeholder="Ví dụ: thuylinh01"
+          maxlength="50"
+          autocomplete="username"
           required>
-      </div>
-
-      <div class="form-group">
-        <label>Mật khẩu *</label>
-        <input
-          type="password"
-          name="matkhau"
-          [(ngModel)]="registerData.matkhau"
-          placeholder="Nhập mật khẩu"
-          required>
-
         <small class="password-hint">
-          Mật khẩu cần ít nhất 6 ký tự, 1 chữ in hoa và 1 ký tự đặc biệt.
+          3–50 ký tự, viết liền không dấu, không khoảng trắng (chỉ gồm a-z, 0-9, _, ., -).
+        </small>
+        <small class="field-error" *ngIf="usernameError">
+          {{ usernameError }}
         </small>
       </div>
 
       <div class="form-group">
-        <label>Xác nhận mật khẩu *</label>
-        <input
-          type="password"
-          name="confirmPassword"
-          [(ngModel)]="confirmPassword"
-          placeholder="Nhập lại mật khẩu"
-          required>
+        <label for="matkhau">Mật khẩu *</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="matkhau"
+            name="matkhau"
+            [(ngModel)]="registerData.matkhau"
+            placeholder="Nhập mật khẩu"
+            maxlength="72"
+            autocomplete="new-password"
+            required>
+
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+            <i [class]="showPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <small class="password-hint">
+          Mật khẩu cần 6–72 ký tự, ít nhất 1 chữ in hoa và 1 ký tự đặc biệt.
+        </small>
+        <small class="field-error" *ngIf="passwordError">
+          {{ passwordError }}
+        </small>
       </div>
 
       <div class="form-group">
-        <label>Email</label>
+        <label for="confirmPassword">Xác nhận mật khẩu *</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Nhập lại mật khẩu"
+            maxlength="72"
+            autocomplete="new-password"
+            required>
+
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="toggleConfirmPassword()"
+            [attr.aria-label]="showConfirmPassword ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'">
+            <i [class]="showConfirmPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'" aria-hidden="true"></i>
+          </button>
+        </div>
+        <small class="field-error" *ngIf="confirmPasswordError">
+          {{ confirmPasswordError }}
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
         <input
           type="email"
           name="email"
           [(ngModel)]="registerData.email"
-          placeholder="Nhập email">
+          placeholder="Nhập email để nhận mã OTP"
+          maxlength="100"
+          autocomplete="email"
+          required>
+        <small class="field-error" *ngIf="emailError">
+          {{ emailError }}
+        </small>
       </div>
 
       <div class="form-group">
@@ -66,7 +123,11 @@
           type="tel"
           name="dienthoaiKH"
           [(ngModel)]="registerData.dienthoaiKH"
-          placeholder="Nhập số điện thoại">
+          placeholder="Nhập số điện thoại (9–15 chữ số)"
+          maxlength="15">
+        <small class="field-error" *ngIf="phoneError">
+          {{ phoneError }}
+        </small>
       </div>
 
       <div class="form-group">
@@ -75,7 +136,8 @@
           type="text"
           name="diachiKH"
           [(ngModel)]="registerData.diachiKH"
-          placeholder="Nhập địa chỉ">
+          placeholder="Nhập địa chỉ"
+          maxlength="255">
       </div>
 
       <div class="form-group">
@@ -83,7 +145,11 @@
         <input
           type="date"
           name="ngaysinh"
-          [(ngModel)]="registerData.ngaysinh">
+          [(ngModel)]="registerData.ngaysinh"
+          [max]="todayDate">
+        <small class="field-error" *ngIf="birthDateError">
+          {{ birthDateError }}
+        </small>
       </div>
 
       <p class="error-message" *ngIf="errorMessage">
@@ -94,9 +160,74 @@
         {{ successMessage }}
       </p>
 
-      <button type="submit" [disabled]="isLoading">
-        {{ isLoading ? 'Đang đăng ký...' : 'Đăng ký' }}
+      <button type="submit" class="submit-btn" [disabled]="isLoading">
+        {{ isLoading ? 'Đang gửi mã OTP...' : 'Đăng ký' }}
       </button>
+
+    </form>
+
+    <!-- Bước 2: Nhập mã OTP gửi về email -->
+    <form *ngIf="step === 'otp'" (ngSubmit)="onVerifyOtp()" #otpForm="ngForm">
+
+      <div class="otp-info-box">
+        Mã xác thực đã gửi đến <strong>{{ registerData.email }}</strong> (hiệu lực 5 phút).
+      </div>
+
+      <div class="form-group otp-group">
+        <label for="otp-0">Mã OTP (6 chữ số) *</label>
+        <div class="otp-boxes-row" (paste)="onOtpPaste($event)">
+          @for (i of otpIndices; track i) {
+            <input
+              #otpBox
+              [id]="'otp-' + i"
+              type="text"
+              class="otp-box"
+              [name]="'otp-' + i"
+              [value]="otpDigits[i]"
+              (focus)="onOtpBoxFocus(i)"
+              (input)="onOtpBoxInput(i, $event)"
+              (keydown)="onOtpKeyDown(i, $event)"
+              [attr.maxlength]="i === 0 ? 6 : 2"
+              inputmode="numeric"
+              [autocomplete]="i === 0 ? 'one-time-code' : 'off'"
+              [attr.aria-label]="'Chữ số OTP thứ ' + (i + 1)">
+          }
+        </div>
+      </div>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <p class="success-message" *ngIf="successMessage">
+        {{ successMessage }}
+      </p>
+
+      <button type="submit" class="submit-btn" [disabled]="isLoading">
+        {{ isLoading ? 'Đang xác thực...' : 'Xác nhận & Hoàn tất đăng ký' }}
+      </button>
+
+      <div class="otp-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="isLoading || resendCooldown > 0"
+          (click)="onResendOtp()">
+          {{
+            resendCooldown > 0
+              ? 'Gửi lại sau ' + resendCooldown + 's'
+              : 'Gửi lại mã OTP'
+          }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-link"
+          [disabled]="isLoading"
+          (click)="backToForm()">
+          Sửa thông tin
+        </button>
+      </div>
 
     </form>
 

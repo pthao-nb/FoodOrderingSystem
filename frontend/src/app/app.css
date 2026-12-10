@@ -4,6 +4,37 @@
   min-height: 100vh;
 }
 
+.app-content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
 router-outlet {
-  display: contents;
+  display: none;
+}
+
+app-footer {
+  margin-top: 0;
+}
+
+.top-load-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 2000;
+  background: linear-gradient(90deg, #e85d04, #ffb84d, #e85d04);
+  background-size: 200% 100%;
+  animation: topLoadSlide 0.65s linear infinite;
+}
+
+@keyframes topLoadSlide {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }

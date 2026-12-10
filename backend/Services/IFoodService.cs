@@ -6,7 +6,7 @@ namespace backend.Services
     {
         Task<List<FoodDto>> GetAllFoodsAsync();
         Task<List<FoodDto>> GetDealsAsync();
-        Task<List<FoodDto>> GetSuggestionsAsync(string keyword);
+        Task<List<FoodDto>> GetSuggestionsAsync(string keyword, int? categoryId = null);
         Task<MenuResult> GetMenuAsync(MenuQuery query);
         Task<FoodDto?> GetFoodByIdAsync(int id);
         Task<List<FoodCommentDto>?> GetCommentsByFoodIdAsync(int foodId);

@@ -1,5 +1,12 @@
 
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .login-container {
+  flex: 1;
   min-height: 80vh;
   display: flex;
   justify-content: center;

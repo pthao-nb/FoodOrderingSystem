@@ -14,6 +14,7 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class ForgotPassword {
   passwordPattern = /^(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s]).{6,}$/;
+  phonePattern = /^[0-9]{9,15}$/;
   step = 1;
 
   taikhoan = '';
@@ -35,12 +36,43 @@ export class ForgotPassword {
     private cdr: ChangeDetectorRef
   ) {}
 
+  get phoneError(): string {
+    const val = this.dienthoaiKH.trim();
+    if (!val) return '';
+    return !this.phonePattern.test(val)
+      ? 'Số điện thoại chỉ gồm 9 đến 15 chữ số!'
+      : '';
+  }
+
+  get passwordError(): string {
+    const val = this.matkhauMoi;
+    if (!val) return '';
+    if (val.length < 6) return 'Mật khẩu phải có ít nhất 6 ký tự!';
+    if (val.length > 72) return 'Mật khẩu tối đa 72 ký tự!';
+    if (!this.passwordPattern.test(val)) {
+      return 'Mật khẩu phải có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt!';
+    }
+    return '';
+  }
+
+  get confirmPasswordError(): string {
+    if (!this.xacNhanMatKhau) return '';
+    return this.matkhauMoi !== this.xacNhanMatKhau
+      ? 'Mật khẩu xác nhận không khớp!'
+      : '';
+  }
+
   verifyAccount(): void {
   this.errorMessage = '';
   this.successMessage = '';
 
   if (!this.taikhoan.trim() || !this.dienthoaiKH.trim()) {
     this.errorMessage = 'Vui lòng nhập đầy đủ thông tin.';
+    return;
+  }
+
+  if (this.phoneError) {
+    this.errorMessage = this.phoneError;
     return;
   }
 
@@ -80,19 +112,13 @@ export class ForgotPassword {
       return;
     }
 
-    if (this.matkhauMoi.length < 6) {
-      this.errorMessage = 'Mật khẩu phải có ít nhất 6 ký tự.';
+    if (this.passwordError) {
+      this.errorMessage = this.passwordError;
       return;
     }
 
-    if (!this.passwordPattern.test(this.matkhauMoi)) {
-      this.errorMessage =
-        'Mật khẩu phải có ít nhất 1 chữ in hoa và 1 ký tự đặc biệt.';
-      return;
-    }
-
-    if (this.matkhauMoi !== this.xacNhanMatKhau) {
-      this.errorMessage = 'Mật khẩu xác nhận không khớp.';
+    if (this.confirmPasswordError) {
+      this.errorMessage = this.confirmPasswordError;
       return;
     }
 

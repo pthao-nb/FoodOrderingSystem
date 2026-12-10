@@ -1,6 +1,7 @@
 
 import {
   Component,
+  OnDestroy,
   OnInit,
   ChangeDetectorRef,
   inject
@@ -27,7 +28,7 @@ import {
   templateUrl: './checkout.html',
   styleUrl: './checkout.css'
 })
-export class Checkout implements OnInit {
+export class Checkout implements OnInit, OnDestroy {
   private checkoutService = inject(CheckoutService);
   private cartService = inject(CartService);
   private router = inject(Router);
@@ -36,11 +37,33 @@ export class Checkout implements OnInit {
   checkoutInfo: CheckoutInfo | null = null;
 
   cartItems: CartItem[] = [];
+  buyNowItem: CartItem | null = null;
   total = 0;
 
   receiverName = '';
   phone = '';
   address = '';
+  phonePattern = /^[0-9]{9,15}$/;
+
+  get receiverNameError(): string {
+    const val = this.receiverName.trim();
+    if (!val) return 'Họ tên người nhận không được để trống.';
+    return val.length > 100 ? 'Họ tên tối đa 100 ký tự.' : '';
+  }
+
+  get phoneError(): string {
+    const val = this.phone.trim();
+    if (!val) return 'Số điện thoại người nhận không được để trống.';
+    return !this.phonePattern.test(val)
+      ? 'Số điện thoại chỉ gồm 9 đến 15 chữ số.'
+      : '';
+  }
+
+  get addressError(): string {
+    const val = this.address.trim();
+    if (!val) return 'Địa chỉ giao hàng không được để trống.';
+    return val.length > 255 ? 'Địa chỉ tối đa 255 ký tự.' : '';
+  }
 
   loading = false;
   submitting = false;
@@ -52,6 +75,10 @@ export class Checkout implements OnInit {
   ngOnInit(): void {
     this.loadCheckoutInfo();
     this.loadCart();
+  }
+
+  ngOnDestroy(): void {
+    this.cartService.clearBuyNowItem();
   }
 
   loadCheckoutInfo(): void {
@@ -82,6 +109,15 @@ export class Checkout implements OnInit {
   }
 
   loadCart(): void {
+    const buyNow = this.cartService.getBuyNowItem();
+    if (buyNow) {
+      this.buyNowItem = buyNow;
+      this.cartItems = [buyNow];
+      this.total = buyNow.subtotal;
+      this.cdr.markForCheck();
+      return;
+    }
+
     const selectedIds = this.cartService.getSelectedFoodIds();
     if (selectedIds.length === 0) {
       this.router.navigate(['/cart']);
@@ -91,6 +127,7 @@ export class Checkout implements OnInit {
     const selectedSet = new Set(selectedIds);
     this.cartService.getCart().subscribe({
       next: result => {
+        this.buyNowItem = null;
         this.cartItems = result.items.filter(item => selectedSet.has(item.foodId));
         this.total = this.cartItems.reduce((sum, item) => sum + item.subtotal, 0);
 
@@ -144,23 +181,18 @@ export class Checkout implements OnInit {
   }
 
   private validateReceiverInfo(): boolean {
-    if (
-      !this.receiverName.trim() ||
-      !this.phone.trim() ||
-      !this.address.trim()
-    ) {
-      this.errorMessage =
-        'Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ nhận hàng.';
+    if (this.receiverNameError) {
+      this.errorMessage = this.receiverNameError;
       return false;
     }
 
-    if (
-      this.receiverName.trim().length > 100 ||
-      this.phone.trim().length > 15 ||
-      this.address.trim().length > 255
-    ) {
-      this.errorMessage =
-        'Thông tin người nhận vượt quá độ dài cho phép.';
+    if (this.phoneError) {
+      this.errorMessage = this.phoneError;
+      return false;
+    }
+
+    if (this.addressError) {
+      this.errorMessage = this.addressError;
       return false;
     }
 
@@ -189,20 +221,33 @@ export class Checkout implements OnInit {
 
     this.submitting = true;
 
+    const orderPayload = this.buyNowItem
+      ? {
+          buyNowItem: {
+            foodId: this.buyNowItem.foodId,
+            quantity: this.buyNowItem.quantity
+          }
+        }
+      : {
+          foodIds: this.cartItems.map(item => item.foodId)
+        };
+
     this.checkoutService.createOrder(
       this.receiverName.trim(),
       this.phone.trim(),
       this.address.trim(),
-      this.cartItems.map(item => item.foodId)
+      orderPayload
     ).subscribe({
       next: result => {
         this.submitting = false;
+        this.cartService.clearBuyNowItem();
         this.cartService.clearSelectedFoodIds();
         this.cartService.refreshCartCount();
 
         this.successMessage =
           `Đặt hàng thành công! Mã đơn hàng: ${result.orderId}`;
 
+        this.buyNowItem = null;
         this.cartItems = [];
         this.total = 0;
         this.editing = false;

@@ -33,8 +33,12 @@ export class FoodService {
 
   constructor(private http: HttpClient, private auth: AuthService) {}
 
-  getSuggestions(keyword: string): Observable<Food[]> {
-    return this.http.get<Food[]>(`${this.apiUrl}/suggestions`, { params: { keyword } });
+  getSuggestions(keyword: string, categoryId: string = ''): Observable<Food[]> {
+    let params = new HttpParams().set('keyword', keyword);
+    if (categoryId) {
+      params = params.set('categoryId', categoryId);
+    }
+    return this.http.get<Food[]>(`${this.apiUrl}/suggestions`, { params });
   }
 
   getCategories(): Observable<Category[]> {

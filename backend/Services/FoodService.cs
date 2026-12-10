@@ -14,12 +14,17 @@ namespace backend.Services
             _context = context;
         }
 
-        public async Task<List<FoodDto>> GetSuggestionsAsync(string keyword)
+        public async Task<List<FoodDto>> GetSuggestionsAsync(string keyword, int? categoryId = null)
         {
             keyword = keyword.Trim();
             if (keyword.Length == 0) return [];
-            return await _context.Foods.AsNoTracking()
-                .Where(f => EF.Functions.Collate(f.TenMon, "Latin1_General_100_CI_AI").Contains(keyword))
+            var query = _context.Foods.AsNoTracking()
+                .Where(f => EF.Functions.Collate(f.TenMon, "Latin1_General_100_CI_AI").Contains(keyword));
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+                query = query.Where(f => f.MaLoai == categoryId.Value);
+
+            return await query
                 .OrderBy(f => f.TenMon).ThenBy(f => f.MaMon)
                 .Select(f => new FoodDto { FoodId = f.MaMon, FoodName = f.TenMon, Price = f.GiaBan })
                 .ToListAsync();

@@ -1,6 +1,5 @@
 <main class="search-page">
   <h1>Kết quả tìm kiếm cho: {{ keyword }}</h1>
-  <p class="cart-message" role="status">{{ cartMessage() }}</p>
   @if (loading()) {
     <p class="status" role="status">Đang tìm món ăn...</p>
   } @else if (error()) {
@@ -19,9 +18,11 @@
             <p>{{ food.description }}</p>
             <strong>{{ food.price | number:'1.0-0':'vi' }}₫</strong>
           </div>
-          <button class="add-to-cart" [disabled]="adding().has(food.foodId)" (click)="addToCart(food)">
-            {{ adding().has(food.foodId) ? 'Đang thêm...' : 'Thêm vào giỏ' }}
-          </button>
+          @if (!isAdmin) {
+            <button class="add-to-cart" [disabled]="adding().has(food.foodId)" (click)="addToCart(food)">
+              {{ adding().has(food.foodId) ? 'Đang thêm...' : 'Thêm vào giỏ' }}
+            </button>
+          }
         </article>
       }
     </section>

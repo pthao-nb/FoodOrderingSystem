@@ -49,10 +49,30 @@ namespace backend.Services
                 return (false, "Không tìm thấy người dùng!");
             }
 
+            var email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim();
+            if (email != null)
+            {
+                var emailLower = email.ToLowerInvariant();
+                bool emailExists = await _context.Users.AnyAsync(u =>
+                    u.UID != uid &&
+                    u.Email != null &&
+                    u.Email.ToLower() == emailLower);
+
+                if (emailExists)
+                {
+                    return (false, "Email này đã được tài khoản khác sử dụng!");
+                }
+            }
+
+            if (dto.Ngaysinh.HasValue && dto.Ngaysinh.Value.Date > DateTime.Today)
+            {
+                return (false, "Ngày sinh không được lớn hơn ngày hiện tại!");
+            }
+
             user.Hoten = dto.Hoten.Trim();
-            user.Email = dto.Email?.Trim();
-            user.DienthoaiKH = dto.DienthoaiKH?.Trim();
-            user.DiachiKH = dto.DiachiKH?.Trim();
+            user.Email = email;
+            user.DienthoaiKH = string.IsNullOrWhiteSpace(dto.DienthoaiKH) ? null : dto.DienthoaiKH.Trim();
+            user.DiachiKH = string.IsNullOrWhiteSpace(dto.DiachiKH) ? null : dto.DiachiKH.Trim();
             user.Ngaysinh = dto.Ngaysinh;
 
             await _context.SaveChangesAsync();

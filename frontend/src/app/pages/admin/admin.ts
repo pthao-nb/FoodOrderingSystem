@@ -182,18 +182,58 @@ export class Admin implements OnInit {
   }
 
   onImageSelected(event: Event): void {
+    this.errorMessage = '';
     const input = event.target as HTMLInputElement;
-    this.selectedImage = input.files?.[0] || null;
-    this.foodForm.imageFile = this.selectedImage;
+    const file = input.files?.[0] || null;
+    if (!file) {
+      this.selectedImage = null;
+      this.foodForm.imageFile = null;
+      return;
+    }
+
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
+    const lowerName = file.name.toLowerCase();
+    const hasValidExt = allowedExtensions.some(ext => lowerName.endsWith(ext));
+    if (!hasValidExt) {
+      this.errorMessage = 'Chỉ chấp nhận ảnh định dạng JPG, PNG hoặc WebP.';
+      input.value = '';
+      this.selectedImage = null;
+      this.foodForm.imageFile = null;
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.errorMessage = 'Dung lượng ảnh không được vượt quá 5 MB.';
+      input.value = '';
+      this.selectedImage = null;
+      this.foodForm.imageFile = null;
+      return;
+    }
+
+    this.selectedImage = file;
+    this.foodForm.imageFile = file;
   }
 
   saveFood(): void {
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (!this.foodForm.foodName.trim() || this.foodForm.price <= 0 ||
+    const foodName = this.foodForm.foodName.trim();
+    const description = this.foodForm.description.trim();
+
+    if (!foodName || this.foodForm.price <= 0 ||
         !this.foodForm.categoryId) {
       this.errorMessage = 'Vui lòng nhập tên, giá bán hợp lệ và loại món ăn.';
+      return;
+    }
+
+    if (foodName.length > 100) {
+      this.errorMessage = 'Tên món ăn tối đa 100 ký tự.';
+      return;
+    }
+
+    if (description.length > 500) {
+      this.errorMessage = 'Mô tả món ăn tối đa 500 ký tự.';
       return;
     }
 
@@ -340,10 +380,53 @@ export class Admin implements OnInit {
     this.errorMessage = '';
   }
 
+  get userEmailError(): string {
+    const val = this.userForm.email.trim();
+    if (!val) return '';
+    return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)
+      ? 'Email không đúng định dạng.'
+      : '';
+  }
+
+  get userPhoneError(): string {
+    const val = this.userForm.phone.trim();
+    if (!val) return '';
+    return !/^[0-9]{9,15}$/.test(val)
+      ? 'Số điện thoại chỉ gồm 9 đến 15 chữ số.'
+      : '';
+  }
+
+  get userNewPasswordError(): string {
+    const val = this.userForm.newPassword;
+    if (!val) return '';
+    if (val.length < 6 || val.length > 72) {
+      return 'Mật khẩu mới phải có từ 6 đến 72 ký tự.';
+    }
+    return '';
+  }
+
   saveUser(): void {
+    this.errorMessage = '';
     if (this.editingUserId === null) return;
-    if (!this.userForm.fullName.trim()) {
-      this.errorMessage = 'Họ tên không được để trống.';
+
+    const fullName = this.userForm.fullName.trim();
+    if (!fullName || fullName.length > 100) {
+      this.errorMessage = 'Họ tên không được để trống và tối đa 100 ký tự.';
+      return;
+    }
+
+    if (this.userEmailError) {
+      this.errorMessage = this.userEmailError;
+      return;
+    }
+
+    if (this.userPhoneError) {
+      this.errorMessage = this.userPhoneError;
+      return;
+    }
+
+    if (this.userNewPasswordError) {
+      this.errorMessage = this.userNewPasswordError;
       return;
     }
 

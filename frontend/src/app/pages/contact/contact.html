@@ -1,0 +1,136 @@
+<div class="contact-page">
+  <div class="contact-container">
+    <div class="contact-header">
+      <h1>Liên hệ với TFood</h1>
+      <p>
+        Bạn cần hỗ trợ đơn hàng, góp ý dịch vụ hay hợp tác? Hãy liên hệ trực tiếp hoặc gửi lời nhắn cho đội ngũ TFood.
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info-card">
+        <h2>Thông tin liên hệ</h2>
+        <p class="info-intro">
+          Đội ngũ chăm sóc khách hàng của TFood luôn sẵn sàng hỗ trợ bạn mỗi ngày.
+        </p>
+
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+            <div>
+              <strong>Địa chỉ cửa hàng</strong>
+              <p>123 Nguyễn Văn A, TP.HCM</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+            <div>
+              <strong>Hotline hỗ trợ</strong>
+              <p>0123 456 789</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+            <div>
+              <strong>Email</strong>
+              <p>support@tfood.vn</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="info-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
+            <div>
+              <strong>Giờ hoạt động</strong>
+              <p>08:00 – 22:00 (Thứ 2 – Chủ nhật)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <a routerLink="/menu" class="btn-outline">Xem thực đơn</a>
+          <a routerLink="/deals" class="btn-outline">Ưu đãi hôm nay</a>
+        </div>
+      </div>
+
+      <form class="contact-form-card" (ngSubmit)="submitContact()">
+        <h2>Gửi tin nhắn hỗ trợ</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactName">Họ và tên *</label>
+            <input
+              id="contactName"
+              type="text"
+              name="fullName"
+              [(ngModel)]="contactForm.fullName"
+              maxlength="100"
+              placeholder="Nhập họ và tên">
+            <small class="field-error" *ngIf="fullNameError">{{ fullNameError }}</small>
+          </div>
+
+          <div class="form-group">
+            <label for="contactEmail">Email *</label>
+            <input
+              id="contactEmail"
+              type="email"
+              name="email"
+              [(ngModel)]="contactForm.email"
+              maxlength="100"
+              placeholder="Nhập email">
+            <small class="field-error" *ngIf="emailError">{{ emailError }}</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactPhone">Số điện thoại</label>
+            <input
+              id="contactPhone"
+              type="tel"
+              name="phone"
+              [(ngModel)]="contactForm.phone"
+              maxlength="15"
+              placeholder="Ví dụ: 0901234567">
+            <small class="field-error" *ngIf="phoneError">{{ phoneError }}</small>
+          </div>
+
+          <div class="form-group">
+            <label for="contactSubject">Chủ đề *</label>
+            <input
+              id="contactSubject"
+              type="text"
+              name="subject"
+              [(ngModel)]="contactForm.subject"
+              maxlength="150"
+              placeholder="Ví dụ: Hỏi về đơn hàng / Góp ý món ăn">
+            <small class="field-error" *ngIf="subjectError">{{ subjectError }}</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contactMessage">
+            Nội dung * <span class="char-counter">({{ contactForm.message.length }}/500)</span>
+          </label>
+          <textarea
+            id="contactMessage"
+            name="message"
+            rows="4"
+            maxlength="500"
+            [(ngModel)]="contactForm.message"
+            placeholder="Nhập nội dung bạn muốn gửi cho TFood..."></textarea>
+          <small class="field-error" *ngIf="messageError">{{ messageError }}</small>
+        </div>
+
+        <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <p class="success-message" *ngIf="successMessage">{{ successMessage }}</p>
+
+        <button type="submit" class="submit-btn">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          Gửi liên hệ
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

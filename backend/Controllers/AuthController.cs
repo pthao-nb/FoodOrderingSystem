@@ -18,20 +18,40 @@ namespace backend.Controllers
             _authService = authService;
         }
 
-        // API đăng ký tài khoản
-        [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterDto dto)
+        // Bước 1 đăng ký: gửi mã OTP xác thực qua email
+        [HttpPost("register/request-otp")]
+        public async Task<IActionResult> RequestRegisterOtp(RegisterDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _authService.RegisterAsync(dto);
+            var result = await _authService.RequestRegisterOtpAsync(dto);
 
             if (!result.Success)
                 return BadRequest(new { message = result.Message });
 
             return Ok(new { message = result.Message });
         }
+
+        // Bước 2 đăng ký: xác thực OTP và tạo tài khoản
+        [HttpPost("register/verify-otp")]
+        public async Task<IActionResult> VerifyRegisterOtp(VerifyRegisterOtpDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _authService.VerifyRegisterOtpAsync(dto);
+
+            if (!result.Success)
+                return BadRequest(new { message = result.Message });
+
+            return Ok(new { message = result.Message });
+        }
+
+        // Endpoint cũ: yêu cầu xác thực OTP trước khi tạo tài khoản
+        [HttpPost("register")]
+        public IActionResult Register()
+            => BadRequest(new { message = "Vui lòng xác thực mã OTP qua email để hoàn tất đăng ký." });
 
         // API đăng nhập
         [HttpPost("login")]

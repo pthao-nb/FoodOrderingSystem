@@ -8,6 +8,7 @@ import { Search } from '../../../pages/search/search';
 import { FoodService } from '../../../core/services/food.service';
 import { CartService } from '../../../core/services/cart.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { QuickOrderService } from '../../../core/services/quick-order.service';
 
 const food = { foodId: 1, foodName: 'Phở bò tái', price: 40000, originalPrice: null,
   description: 'Phở truyền thống với thịt bò tái mềm', imageUrl: 'assets/img/phobo.jpg', categoryId: 1, categoryName: 'Món nước' };
@@ -64,12 +65,18 @@ describe('Menu and header search views', () => {
     expect((harness.routeNativeElement!.querySelector('#menu-keyword') as HTMLInputElement).value).toBe('');
   });
 
-  it('adds the chosen food from either view', async () => {
+  it('opens the quick-order popup and adds the chosen food from either view', async () => {
+    const quickOrder = TestBed.inject(QuickOrderService);
     const harness = await RouterTestingHarness.create('/menu?keyword=pho');
     (harness.routeNativeElement!.querySelector('.food-footer button') as HTMLButtonElement).click();
-    expect(cart.add).toHaveBeenCalledWith(1);
+    expect(quickOrder.selectedFood()?.foodId).toBe(1);
+    quickOrder.confirmAddToCart();
+    expect(cart.add).toHaveBeenCalledWith(1, 1);
+
     await harness.navigateByUrl('/search?keyword=pho');
     (harness.routeNativeElement!.querySelector('.add-to-cart') as HTMLButtonElement).click();
+    expect(quickOrder.selectedFood()?.foodId).toBe(1);
+    quickOrder.confirmAddToCart();
     expect(cart.add).toHaveBeenCalledTimes(2);
   });
 });

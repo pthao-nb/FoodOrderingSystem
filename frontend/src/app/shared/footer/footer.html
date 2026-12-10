@@ -3,7 +3,13 @@
 
     <!-- Thương hiệu -->
     <div class="footer-col brand">
-      <h2><i class="fa-solid fa-burger" aria-hidden="true"></i> TFood</h2>
+      <a
+        routerLink="/"
+        class="footer-brand-link"
+        (click)="navigateTo($event, '/')"
+        aria-label="Về trang chủ TFood">
+        <h2><i class="fa-solid fa-burger" aria-hidden="true"></i> TFood</h2>
+      </a>
       <p>
         Đem đến trải nghiệm ẩm thực nhanh chóng, tiện lợi
         và ngon miệng mỗi ngày.
@@ -15,10 +21,10 @@
       <h4>Liên kết nhanh</h4>
 
       <ul>
-        <li><a routerLink="/">Trang chủ</a></li>
-        <li><a routerLink="/menu">Thực đơn</a></li>
-        <li><a routerLink="/deals">Khuyến mãi</a></li>
-        <li><a routerLink="/contact">Liên hệ</a></li>
+        <li><a routerLink="/" (click)="navigateTo($event, '/')">Trang chủ</a></li>
+        <li><a routerLink="/menu" (click)="navigateTo($event, '/menu')">Thực đơn</a></li>
+        <li><a routerLink="/deals" (click)="navigateTo($event, '/deals')">Khuyến mãi</a></li>
+        <li><a routerLink="/contact" (click)="navigateTo($event, '/contact')">Liên hệ</a></li>
       </ul>
     </div>
 
